@@ -1,0 +1,60 @@
+{
+  "name": "@flowwright/executor-k8s",
+  "version": "0.1.0",
+  "description": "FlowWright Kubernetes executor — runs each container stage as a Pod over the same execution-plan IR.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flowwright/core": "workspace:*",
+    "@flowwright/runtime": "workspace:*",
+    "@kubernetes/client-node": "^1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flow-Wright/FlowWright.git",
+    "directory": "packages/executor-k8s"
+  },
+  "homepage": "https://github.com/Flow-Wright/FlowWright#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "author": "FlowWright",
+  "keywords": [
+    "flowwright",
+    "ci",
+    "cd",
+    "pipeline",
+    "automation",
+    "typescript",
+    "kubernetes",
+    "k8s",
+    "executor"
+  ]
+}

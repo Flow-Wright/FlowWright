@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">How a FlowWright pipeline executes</title>
+  <desc id="desc">A pipeline.ts file is recorded into a serializable execution plan. The plan can be validated, policy checked, or explained before execution. Execution produces a typed event stream consumed by the console, CI providers, JUnit, and the FlowWright UI.</desc>
+
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#14303D" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="planFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10232D"/>
+      <stop offset="1" stop-color="#102B38"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="18" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L8 4L0 8Z" fill="#38A7E0"/>
+    </marker>
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L8 4L0 8Z" fill="#5BA3C2"/>
+    </marker>
+    <style>
+      .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace; }
+      .sans { font-family: "Space Grotesk", Inter, system-ui, sans-serif; }
+      .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+      .title { font-size: 23px; font-weight: 700; fill: #EEF4F5; }
+      .body { font-size: 13px; fill: #93A8B1; }
+      .chip { font-size: 11px; font-weight: 600; }
+      .connector { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="518" rx="18" fill="#0C212D" stroke="#21384A" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="518" rx="18" fill="url(#grid)" opacity="0.7"/>
+
+  <text x="54" y="56" class="mono eyebrow" fill="#6D8590">HOW FLOWWRIGHT RUNS</text>
+  <circle cx="1090" cy="51" r="4" fill="#38A7E0"/>
+  <circle cx="1110" cy="51" r="4" fill="#5BA3C2"/>
+  <circle cx="1130" cy="51" r="4" fill="#C2F53C"/>
+
+  <!-- Authoring input -->
+  <g filter="url(#shadow)">
+    <rect x="54" y="110" width="258" height="152" rx="12" fill="#0E2734" stroke="#344C57"/>
+    <rect x="54" y="110" width="5" height="152" rx="2.5" fill="#38A7E0"/>
+  </g>
+  <text x="82" y="143" class="mono eyebrow" fill="#6D8590">01 · AUTHOR</text>
+  <text x="82" y="184" class="mono title">pipeline.ts</text>
+  <text x="82" y="214" class="sans body">Typed pipeline definition</text>
+  <rect x="82" y="229" width="86" height="20" rx="5" fill="#0D2532" stroke="#2C6A87"/>
+  <text x="125" y="243" text-anchor="middle" class="mono chip" fill="#9FD0E5">LOCAL-FIRST</text>
+
+  <!-- Recording connector -->
+  <path d="M312 186H430" fill="none" stroke="#38A7E0" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <rect x="337" y="163" width="70" height="22" rx="5" fill="#0C212D" stroke="#2C6A87"/>
+  <text x="372" y="178" text-anchor="middle" class="mono connector" fill="#9FD0E5">RECORD</text>
+
+  <!-- Execution plan: the stable boundary -->
+  <g filter="url(#shadow)">
+    <rect x="438" y="84" width="324" height="204" rx="14" fill="url(#planFill)" stroke="#38A7E0" stroke-width="1.5"/>
+  </g>
+  <text x="470" y="122" class="mono eyebrow" fill="#9FD0E5">02 · PLAN</text>
+  <text x="470" y="163" class="sans title">Execution Plan</text>
+  <text x="470" y="192" class="sans body">Serializable · versioned · portable</text>
+  <line x1="470" y1="213" x2="730" y2="213" stroke="#2C5264"/>
+  <rect x="470" y="231" width="76" height="28" rx="7" fill="#0C212D" stroke="#2C6A87"/>
+  <text x="508" y="249" text-anchor="middle" class="mono chip" fill="#C6D4DA">VALIDATE</text>
+  <rect x="556" y="231" width="76" height="28" rx="7" fill="#0C212D" stroke="#2C6A87"/>
+  <text x="594" y="249" text-anchor="middle" class="mono chip" fill="#C6D4DA">POLICY</text>
+  <rect x="642" y="231" width="88" height="28" rx="7" fill="#0C212D" stroke="#2C6A87"/>
+  <text x="686" y="249" text-anchor="middle" class="mono chip" fill="#C6D4DA">EXPLAIN</text>
+
+  <!-- Execution connector -->
+  <path d="M762 186H854" fill="none" stroke="#5BA3C2" stroke-width="2" marker-end="url(#arrowCyan)"/>
+  <rect x="776" y="163" width="66" height="22" rx="5" fill="#0C212D" stroke="#234457"/>
+  <text x="809" y="178" text-anchor="middle" class="mono connector" fill="#7FB9D4">EXECUTE</text>
+
+  <!-- Typed event stream -->
+  <g filter="url(#shadow)">
+    <rect x="862" y="110" width="284" height="152" rx="12" fill="#0E2734" stroke="#2C6A87"/>
+  </g>
+  <text x="894" y="143" class="mono eyebrow" fill="#7FB9D4">03 · EMIT</text>
+  <text x="894" y="184" class="sans title">Typed event stream</text>
+  <text x="894" y="214" class="sans body">One bus · every destination</text>
+  <circle cx="905" cy="239" r="4" fill="#5BA3C2"/>
+  <circle cx="923" cy="239" r="4" fill="#5BA3C2" opacity="0.65"/>
+  <circle cx="941" cy="239" r="4" fill="#5BA3C2" opacity="0.3"/>
+
+  <!-- Fan-out -->
+  <path d="M1004 262V332" fill="none" stroke="#2C6A87" stroke-width="2"/>
+  <path d="M179 332H1021" fill="none" stroke="#2C6A87" stroke-width="2"/>
+  <circle cx="1004" cy="332" r="5" fill="#5BA3C2"/>
+
+  <g>
+    <path d="M179 332V368" stroke="#2C6A87" stroke-width="2"/>
+    <rect x="80" y="368" width="198" height="88" rx="11" fill="#0E2734" stroke="#21384A"/>
+    <circle cx="109" cy="397" r="5" fill="#38A7E0"/>
+    <text x="126" y="402" class="mono eyebrow" fill="#6D8590">CONSOLE</text>
+    <text x="109" y="432" class="sans body">Readable local output</text>
+  </g>
+
+  <g>
+    <path d="M454 332V368" stroke="#2C6A87" stroke-width="2"/>
+    <rect x="355" y="368" width="198" height="88" rx="11" fill="#0E2734" stroke="#21384A"/>
+    <circle cx="384" cy="397" r="5" fill="#C2F53C"/>
+    <text x="401" y="402" class="mono eyebrow" fill="#6D8590">CI PROVIDERS</text>
+    <text x="384" y="432" class="sans body">Groups · annotations</text>
+  </g>
+
+  <g>
+    <path d="M729 332V368" stroke="#2C6A87" stroke-width="2"/>
+    <rect x="630" y="368" width="198" height="88" rx="11" fill="#0E2734" stroke="#21384A"/>
+    <circle cx="659" cy="397" r="5" fill="#E08529"/>
+    <text x="676" y="402" class="mono eyebrow" fill="#6D8590">JUNIT</text>
+    <text x="659" y="432" class="sans body">Portable test reports</text>
+  </g>
+
+  <g>
+    <path d="M1021 332V368" stroke="#2C6A87" stroke-width="2"/>
+    <rect x="922" y="368" width="198" height="88" rx="11" fill="#0E2734" stroke="#21384A"/>
+    <circle cx="951" cy="397" r="5" fill="#5BA3C2"/>
+    <text x="968" y="402" class="mono eyebrow" fill="#6D8590">WEB UI</text>
+    <text x="951" y="432" class="sans body">Live runs · history</text>
+  </g>
+</svg>

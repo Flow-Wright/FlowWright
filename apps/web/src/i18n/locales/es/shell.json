@@ -1,0 +1,90 @@
+{
+  "account": {
+    "label": "Cuenta: {{name}}",
+    "labelWithRole": "Cuenta: {{name}} · {{role}}"
+  },
+  "navigation": {
+    "workspace": "Navegación del espacio de trabajo",
+    "instanceAdministration": "Navegación de administración de la instancia",
+    "open": "Abrir la navegación",
+    "closeMenu": "Cerrar el menú",
+    "overview": "Resumen",
+    "workspaces": "Espacios de trabajo",
+    "projects": "Proyectos",
+    "runs": "Ejecuciones",
+    "workers": "Agentes",
+    "users": "Usuarios",
+    "credentials": "Credenciales",
+    "announcements": "Anuncios",
+    "sourceControl": "Control de código fuente",
+    "audit": "Auditoría",
+    "serverSettings": "Ajustes del servidor",
+    "members": "Miembros",
+    "integrations": "Integraciones",
+    "activity": "Actividad",
+    "settings": "Ajustes",
+    "new": "Nuevo",
+    "newProject": "Nuevo proyecto",
+    "exitAdministration": "Salir de la administración",
+    "instanceAdministrationLink": "Administración de la instancia"
+  },
+  "workspace": {
+    "yourWorkspace": "Tu espacio de trabajo",
+    "switch": "Cambiar de espacio de trabajo",
+    "archived": " (archivado)",
+    "artifacts": "Artefactos del espacio de trabajo",
+    "artifactStorage": "Almacenamiento de artefactos del espacio de trabajo"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "member": "Miembro",
+    "viewer": "Lector"
+  },
+  "search": {
+    "label": "Buscar ejecuciones y proyectos",
+    "dialog": "Buscar",
+    "placeholder": "Buscar ejecuciones, proyectos, ramas…",
+    "allWorkspaces": "Buscar en todos los espacios de trabajo…",
+    "enterWorkspace": "Entra en un espacio de trabajo para buscar.",
+    "noMatches": "No hay proyectos ni ejecuciones que coincidan.",
+    "projects": "Proyectos",
+    "runs": "Ejecuciones"
+  },
+  "commands": {
+    "group": "Comandos",
+    "overview": "Ir al resumen",
+    "projects": "Ir a proyectos",
+    "runs": "Ir a ejecuciones",
+    "newProject": "Nuevo proyecto",
+    "profile": "Perfil",
+    "admin": "Administración de la instancia",
+    "workers": "Agentes",
+    "serverSettings": "Ajustes del servidor",
+    "toggleTheme": "Cambiar de tema",
+    "shortcuts": "Atajos de teclado"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "open": "Abrir la paleta de comandos",
+    "close": "Cerrar el diálogo",
+    "navigate": "Mover la selección",
+    "select": "Abrir la selección"
+  },
+  "topbar": {
+    "home": "Inicio de FlowWright",
+    "queue": "Elementos en cola · en ejecución",
+    "queueStatus": "en cola <queued>{{queued}}</queued> · en ejecución <running>{{running}}</running>",
+    "openServer": "Servidor abierto: sin autenticación configurada. Cada visitante es administrador."
+  },
+  "security": {
+    "title": "La presa está abierta de par en par: cualquiera puede entrar.",
+    "description": "La autenticación está desactivada, así que cada visitante de la red es un administrador que puede ejecutar comandos y modificar proyectos. Activa la autenticación en Ajustes para crear el primer administrador.",
+    "secureIt": "Proteger el servidor",
+    "dismiss": "Ocultar por ahora"
+  },
+  "announcements": {
+    "dismiss": "Descartar"
+  },
+  "scrollToTop": "Volver arriba",
+  "breadcrumb": "Ruta de navegación"
+}

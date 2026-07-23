@@ -1,0 +1,29 @@
+pipeline {
+  agent any
+  stages {
+    stage('Build') {
+      steps {
+        sh 'pnpm install'
+        sh 'pnpm build'
+      }
+    }
+    stage('Checks') {
+      parallel {
+        stage('Lint') { steps { sh 'pnpm lint' } }
+        stage('Test') { steps { sh 'pnpm test' } }
+      }
+    }
+    stage('Deploy') {
+      when { branch 'main' }
+      steps {
+        sh 'pnpm deploy'
+      }
+    }
+  }
+  environment {
+    CI = 'true'
+  }
+  post {
+    always { sh 'rm -rf tmp' }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "bell": {
+    "empty": "You're all caught up.",
+    "label": "Notifications",
+    "labelUnread_one": "Notifications, {{count}} unread",
+    "labelUnread_other": "Notifications, {{count}} unread",
+    "loading": "Loading…",
+    "markAllRead": "Mark all read",
+    "title": "Notifications",
+    "viewAll": "View all notifications"
+  },
+  "categories": {
+    "membership": "Membership",
+    "operational": "Operational",
+    "run": "Runs",
+    "security": "Security"
+  },
+  "channels": {
+    "add": "Add channel",
+    "addTitle": "Add notification channel",
+    "allEvents": "All events",
+    "delete": "Delete",
+    "deleteBody": "Notifications will stop being delivered to this channel.",
+    "deleteTitle": "Delete channel \"{{name}}\"?",
+    "disabled": "Disabled",
+    "edit": "Edit",
+    "editTitle": "Edit notification channel",
+    "emptyDescription": "Send workspace events to Slack, Teams, or a generic webhook.",
+    "emptyTitle": "No notification channels",
+    "enabled": "Enabled",
+    "eventTypes": {
+      "run.failed": "Run failed",
+      "run.succeeded": "Run succeeded",
+      "workspace.member.added": "Member added",
+      "workspace.member.role_changed": "Member role changed"
+    },
+    "events": "Events",
+    "eventsHint": "Leave empty to deliver all events.",
+    "format": "Format",
+    "formats": {
+      "generic": "Generic webhook",
+      "slack": "Slack",
+      "teams": "Microsoft Teams"
+    },
+    "help": "Deliver workspace notifications to outbound webhooks. The webhook URL is write-only and never shown again.",
+    "lastDelivery": "Delivered {{when}}",
+    "lastError": "Failed: {{error}}",
+    "name": "Name",
+    "namePlaceholder": "e.g. #build-alerts",
+    "neverDelivered": "No deliveries yet",
+    "save": "Save",
+    "test": "Test",
+    "title": "Notification channels",
+    "url": "Webhook URL",
+    "urlHint": "An http(s) endpoint that receives the JSON payload.",
+    "urlKeepHint": "Leave blank to keep the current URL.",
+    "urlPlaceholder": "https://hooks.example.com/…"
+  },
+  "defaults": {
+    "help": "Default in-app notification settings for all members of this workspace. Members can override them on their profile.",
+    "title": "Notification defaults"
+  },
+  "digest": {
+    "help": "When your daily digest email is sent.",
+    "hour": "Delivery hour",
+    "savedToast": "Digest schedule saved.",
+    "timezone": "Timezone",
+    "title": "Digest schedule"
+  },
+  "email": {
+    "channelDisabledHint": "Email delivery is not configured on this server.",
+    "codeLabel": "Verification code",
+    "column": "Email",
+    "confirm": "Confirm",
+    "inAppColumn": "In-app",
+    "modalBody": "We sent a 6-digit code to {{email}}. Enter it below to enable email notifications.",
+    "modalTitle": "Verify your email",
+    "modeFor": "Email notifications for {{category}}",
+    "unverifiedHint": "Verify your email address to receive email notifications.",
+    "verifiedBadge": "Verified",
+    "verifiedToast": "Email verified.",
+    "verify": "Verify email"
+  },
+  "inbox": {
+    "allCategories": "all categories",
+    "archive": "Archive",
+    "category": "Category",
+    "categoryFilter": "Filter by category",
+    "emptyDescription": "Notifications about your runs, projects, and account will show up here.",
+    "emptyTitle": "No notifications",
+    "loadMore": "Load more",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "notification": "Notification",
+    "shown_one": "{{count}} notification shown",
+    "shown_other": "{{count}} notifications shown",
+    "subtitle": "Notifications about your runs, projects, and account.",
+    "title": "Notifications",
+    "unreadOnly": "Unread only",
+    "when": "When"
+  },
+  "modes": {
+    "default": "Default",
+    "digest": "Daily digest",
+    "disabled": "Disabled",
+    "enabled": "Enabled",
+    "immediate": "Immediate",
+    "off": "Off"
+  },
+  "preferences": {
+    "help": "Choose which in-app notifications you receive.",
+    "modeFor": "In-app notifications for {{category}}",
+    "title": "Notifications"
+  },
+  "run": {
+    "failed": {
+      "body": "Pipeline {{pipeline}} failed.",
+      "title": "Run failed"
+    },
+    "recovered": {
+      "body": "Pipeline {{pipeline}} is passing again.",
+      "title": "Run recovered"
+    },
+    "succeeded": {
+      "body": "Pipeline {{pipeline}} succeeded.",
+      "title": "Run succeeded"
+    }
+  },
+  "worker": {
+    "heartbeat_lost": {
+      "body": "Worker {{host}} stopped sending heartbeats and may be offline.",
+      "title": "Worker heartbeat lost"
+    }
+  },
+  "security": {
+    "email_changed": {
+      "body": "Your account email address was changed.",
+      "title": "Email changed"
+    },
+    "password_changed": {
+      "body": "Your account password was changed.",
+      "title": "Password changed"
+    },
+    "token_created": {
+      "body": "A new API token was generated for your account.",
+      "title": "API token created"
+    }
+  },
+  "subscriptions": {
+    "empty": "You're not watching any projects or runs.",
+    "project": "Project",
+    "remove": "Remove",
+    "run": "Run",
+    "title": "Watched resources"
+  },
+  "watch": {
+    "watch": "Watch",
+    "watching": "Watching ✓"
+  },
+  "workspace": {
+    "member": {
+      "added": {
+        "body": "{{userName}} was added to the workspace.",
+        "title": "Member added"
+      },
+      "role_changed": {
+        "body": "{{userName}}'s role changed to {{role}}.",
+        "title": "Member role changed"
+      }
+    }
+  }
+}

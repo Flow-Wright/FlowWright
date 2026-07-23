@@ -1,0 +1,35 @@
+{
+  "name": "@flowwright/worker-host",
+  "version": "0.1.0",
+  "description": "FlowWright execution worker \u2014 deployable daemon using the versioned worker protocol (apps/worker).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "flowwright-worker": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "cd ../.. && FW_DATA_DIR=.flowwright-dev apps/worker/node_modules/.bin/tsx --tsconfig apps/worker/tsconfig.json apps/worker/src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flowwright/control-plane": "workspace:*",
+    "@flowwright/core": "workspace:*",
+    "@flowwright/executor-k8s": "workspace:*",
+    "@flowwright/outbound-network": "workspace:*",
+    "@flowwright/runtime": "workspace:*",
+    "@flowwright/store-postgres": "workspace:*",
+    "@flowwright/store-s3": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

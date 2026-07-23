@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">FlowWright CLI execution architecture</title>
+  <desc id="desc">A TypeScript pipeline is loaded in a short-lived process and recorded as a serializable execution plan. The parent validates and schedules the plan, executes steps on the host or with Docker, and fans typed events out to terminal, CI, JUnit, NDJSON, and local history.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#14303D" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+    <marker id="blueArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L8 4L0 8Z" fill="#38A7E0"/>
+    </marker>
+    <marker id="cyanArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L8 4L0 8Z" fill="#5BA3C2"/>
+    </marker>
+    <marker id="limeArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L8 4L0 8Z" fill="#C2F53C"/>
+    </marker>
+    <style>
+      .mono { font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace; }
+      .sans { font-family: "Space Grotesk", system-ui, sans-serif; }
+      .zone { font-size: 11px; font-weight: 700; letter-spacing: 2.2px; }
+      .node { font-size: 19px; font-weight: 700; fill: #EEF4F5; }
+      .body { font-size: 12px; fill: #93A8B1; }
+      .small { font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="678" rx="18" fill="#0C212D" stroke="#21384A" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="678" rx="18" fill="url(#grid)" opacity="0.7"/>
+  <text x="54" y="52" class="mono zone" fill="#6D8590">LOCAL EXECUTION ARCHITECTURE</text>
+  <circle cx="1090" cy="47" r="4" fill="#38A7E0"/>
+  <circle cx="1110" cy="47" r="4" fill="#5BA3C2"/>
+  <circle cx="1130" cy="47" r="4" fill="#C2F53C"/>
+
+  <rect x="52" y="78" width="1096" height="178" rx="14" fill="#0A1C27" stroke="#2B4754" stroke-dasharray="5 6"/>
+  <text x="78" y="108" class="mono zone" fill="#6D8590">AUTHORING + RECORDING</text>
+  <g filter="url(#shadow)">
+    <rect x="92" y="130" width="256" height="86" rx="11" fill="#102B38" stroke="#38A7E0"/>
+    <rect x="472" y="130" width="256" height="86" rx="11" fill="#13313F" stroke="#5BA3C2"/>
+    <rect x="852" y="130" width="256" height="86" rx="11" fill="#102B38" stroke="#38A7E0"/>
+  </g>
+  <text x="124" y="164" class="sans node">pipeline.ts</text>
+  <text x="124" y="188" class="sans body">Typed authoring · functions · packages</text>
+  <text x="504" y="160" class="mono zone" fill="#7FB9D4">CHILD PROCESS</text>
+  <text x="504" y="188" class="sans" font-size="16" font-weight="700" fill="#EEF4F5">node --import tsx</text>
+  <text x="884" y="164" class="sans node">Execution plan</text>
+  <text x="884" y="188" class="sans body">Serializable · versioned · inspectable</text>
+  <path d="M348 173H460" stroke="#5BA3C2" stroke-width="2" marker-end="url(#cyanArrow)"/>
+  <path d="M728 173H840" stroke="#5BA3C2" stroke-width="2" marker-end="url(#cyanArrow)"/>
+  <text x="404" y="158" text-anchor="middle" class="mono small" fill="#7FB9D4">LOAD</text>
+  <text x="784" y="158" text-anchor="middle" class="mono small" fill="#7FB9D4">RECORD IR</text>
+
+  <path d="M980 256V291H600V318" fill="none" stroke="#38A7E0" stroke-width="2" marker-end="url(#blueArrow)"/>
+  <g filter="url(#shadow)">
+    <rect x="142" y="330" width="916" height="112" rx="14" fill="#102B38" stroke="#38A7E0" stroke-width="1.5"/>
+  </g>
+  <text x="178" y="364" class="mono zone" fill="#9FD0E5">PARENT PROCESS · @FLOWWRIGHT/RUNTIME</text>
+  <text x="178" y="400" class="sans node">Validate → topological schedule → execute</text>
+  <text x="178" y="424" class="sans body">Conditions · bounded concurrency · cache · cancellation · exit code</text>
+  <rect x="780" y="358" width="224" height="54" rx="8" fill="#13313F" stroke="#38A7E0"/>
+  <text x="892" y="381" text-anchor="middle" class="mono small" fill="#9FD0E5">EXECUTOR</text>
+  <text x="892" y="399" text-anchor="middle" class="sans" font-size="12" fill="#EEF4F5">host shell or Docker</text>
+
+  <path d="M600 442V482" stroke="#5BA3C2" stroke-width="2" marker-end="url(#cyanArrow)"/>
+  <rect x="404" y="494" width="392" height="58" rx="10" fill="#13313F" stroke="#5BA3C2"/>
+  <circle cx="438" cy="523" r="6" fill="#5BA3C2"/>
+  <text x="460" y="520" class="mono" font-size="14" font-weight="700" fill="#EEF4F5">TYPED EVENT STREAM</text>
+  <text x="460" y="538" class="sans body">one run · multiple subscribers</text>
+
+  <path d="M600 552V582M600 568H126V590M600 568H364V590M600 568H600V590M600 568H836V590M600 568H1074V590" fill="none" stroke="#C2F53C" stroke-width="1.8"/>
+  <g>
+    <rect x="54" y="590" width="144" height="50" rx="8" fill="#173B4B" stroke="#C2F53C"/>
+    <rect x="292" y="590" width="144" height="50" rx="8" fill="#173B4B" stroke="#C2F53C"/>
+    <rect x="528" y="590" width="144" height="50" rx="8" fill="#173B4B" stroke="#C2F53C"/>
+    <rect x="764" y="590" width="144" height="50" rx="8" fill="#173B4B" stroke="#C2F53C"/>
+    <rect x="1002" y="590" width="144" height="50" rx="8" fill="#173B4B" stroke="#C2F53C"/>
+  </g>
+  <text x="126" y="621" text-anchor="middle" class="mono small" fill="#D6FA75">TERMINAL</text>
+  <text x="364" y="621" text-anchor="middle" class="mono small" fill="#D6FA75">CI REPORTERS</text>
+  <text x="600" y="621" text-anchor="middle" class="mono small" fill="#D6FA75">JUNIT XML</text>
+  <text x="836" y="621" text-anchor="middle" class="mono small" fill="#D6FA75">NDJSON</text>
+  <text x="1074" y="621" text-anchor="middle" class="mono small" fill="#D6FA75">LOCAL HISTORY</text>
+</svg>

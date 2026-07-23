@@ -1,0 +1,70 @@
+{
+  "name": "@flowwright/runtime",
+  "version": "0.1.0",
+  "description": "FlowWright runtime — Executor interface and local-shell execution of the IR.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js",
+      "default": "./dist/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flowwright/core": "workspace:*",
+    "@flowwright/plugin-artifacts": "workspace:*",
+    "@flowwright/plugin-cache": "workspace:*",
+    "@flowwright/plugin-docker": "workspace:*",
+    "@flowwright/plugin-git": "workspace:*",
+    "@flowwright/plugin-node": "workspace:*",
+    "@flowwright/plugin-python": "workspace:*",
+    "@flowwright/plugin-std": "workspace:*",
+    "tsx": "^4.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flow-Wright/FlowWright.git",
+    "directory": "packages/runtime"
+  },
+  "homepage": "https://github.com/Flow-Wright/FlowWright#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "author": "FlowWright",
+  "keywords": [
+    "flowwright",
+    "ci",
+    "cd",
+    "pipeline",
+    "automation",
+    "typescript",
+    "runtime",
+    "executor"
+  ]
+}

@@ -1,0 +1,97 @@
+import { describe, it, expect } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..", "..");
+const CLI = resolve(root, "apps", "cli", "dist", "cli.js");
+
+function fixture(name: string): string {
+  return join(here, "fixtures", name);
+}
+function tmp(): string {
+  return mkdtempSync(join(tmpdir(), "fw-e2e-"));
+}
+function flow(args: string[], cwd: string): { code: number; out: string; err: string } {
+  // Strip CI provider vars so output is deterministic (pretty reporter) wherever
+  // the e2e suite runs — including inside GitHub Actions.
+  const env = { ...process.env };
+  delete env.GITHUB_ACTIONS;
+  delete env.GITLAB_CI;
+  delete env.CI;
+  delete env.GITHUB_STEP_SUMMARY;
+  const r = spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env });
+  return { code: r.status ?? 1, out: r.stdout, err: r.stderr };
+}
+
+describe("flow CLI (e2e — real binary)", () => {
+  it("runs a pipeline, streams output, and records history", () => {
+    const cwd = tmp();
+    const run = flow(["run", "--no-color", "-f", fixture("ok.pipeline.ts")], cwd);
+    expect(run.code).toBe(0);
+    expect(run.out).toContain("e2e-ran");
+    expect(run.out).toContain("Run succeeded");
+
+    const list = flow(["list", "--no-color"], cwd);
+    expect(list.out).toContain("e2e-app");
+    expect(list.out).toContain("success");
+  });
+
+  it("propagates a non-zero exit code", () => {
+    const run = flow(["run", "--no-color", "--no-history", "-f", fixture("fail.pipeline.ts")], tmp());
+    expect(run.code).toBe(3);
+    expect(run.out).toContain("Run failed");
+  });
+
+  it("runs independent stages in parallel with -j", () => {
+    const run = flow(["run", "--no-color", "--no-history", "-j", "2", "-f", fixture("parallel.pipeline.ts")], tmp());
+    expect(run.code).toBe(0);
+    expect(run.out).toContain("Run succeeded");
+  });
+
+  it("explains a plan without running it", () => {
+    const out = flow(["explain", "--no-color", "-f", fixture("parallel.pipeline.ts")], tmp());
+    expect(out.code).toBe(0);
+    expect(out.out).toContain("Pipeline: e2e-parallel");
+    expect(out.out).toContain("build ← lint, test");
+  });
+
+  it("migrates a Jenkinsfile to a suggested pipeline.ts", () => {
+    const out = flow(["migrate", "jenkinsfile", fixture("Jenkinsfile"), "--no-color"], tmp());
+    expect(out.code).toBe(0);
+    expect(out.out).toContain("Migration report");
+    expect(out.out).toContain('import { pipeline, stage, sh, onBranch }');
+    expect(out.out).toContain('when: onBranch("main")');
+    expect(out.out).toContain("concurrency: 2,");
+    expect(out.out).toContain('needs: ["lint","test"]');
+    expect(out.out).toContain("post: {");
+    expect(out.out).toContain('await sh.raw("pnpm install", { env });');
+  });
+
+  it("migrate output is a loadable, valid pipeline", () => {
+    // Inside the repo tree so the generated `import "@flowwright/core"` resolves.
+    const dir = mkdtempSync(join(here, "fw-migrate-"));
+    try {
+      const out = flow(["migrate", "jenkinsfile", fixture("Jenkinsfile"), "--out", "pipeline.ts", "--no-color"], dir);
+      expect(out.code).toBe(0);
+      const check = flow(["validate", "--no-color"], dir);
+      expect(check.code).toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("exports a CI wrapper", () => {
+    const out = flow(["export", "github-actions"], tmp());
+    expect(out.code).toBe(0);
+    expect(out.out).toContain("npx @flowwright/cli run");
+  });
+
+  // The distributed server+worker scenario moved out of the CLI: it is exercised
+  // by the deployable daemons (apps/server / apps/worker) and their tests
+  // (server queue.test.ts, apps/server nest-execution.test.ts). The CLI no longer
+  // launches a server or worker, so that end-to-end path is covered there.
+});

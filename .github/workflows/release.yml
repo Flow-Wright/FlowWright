@@ -1,0 +1,43 @@
+name: Release
+
+# Publishes packages via Changesets. As changesets accumulate it opens a
+# "Version Packages" PR; merging it publishes to npm.
+#
+# Inert until the repo secret NPM_TOKEN (an npm automation token) is set — every
+# step is gated on it, so the workflow is a green no-op without credentials.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - id: gate
+        run: echo "ok=${{ secrets.NPM_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+
+      - if: steps.gate.outputs.ok == 'true'
+        uses: actions/checkout@v7
+      - if: steps.gate.outputs.ok == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.gate.outputs.ok == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - if: steps.gate.outputs.ok == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.gate.outputs.ok == 'true'
+        uses: changesets/action@v1
+        with:
+          publish: pnpm release
+          version: pnpm version-packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

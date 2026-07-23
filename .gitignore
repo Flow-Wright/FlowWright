@@ -1,0 +1,50 @@
+# FlowWright local runtime state (always disposable — never committed)
+.flowwright/
+.flowwright-dev/
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Caches
+.cache/
+.nx/
+.turbo/
+.eslintcache
+.vitest/
+test-results/
+playwright-report/
+
+# Local env & secrets
+.env
+.env.*
+!.env.example
+.env.flowwright.local
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# e2e scratch dirs (migrate-output validation)
+e2e/tests/fw-migrate-*/

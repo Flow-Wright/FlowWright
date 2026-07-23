@@ -1,0 +1,58 @@
+{
+  "mascotAlt": "FlowWright beaver mascot",
+  "progress": "Getting started · Step {{step}} of {{total}} · optional",
+  "stepperLabel": "Setup progress",
+  "back": "Back",
+  "skipAll": "Skip configuration",
+  "notNow": "Not now",
+  "continue": "Continue",
+  "baseUrl": {
+    "title": "Public base URL",
+    "desc": "The address this instance is reached at. Provider callbacks, webhooks, and external run links are all built from it — so it comes first.",
+    "label": "Public base URL",
+    "help": "We suggested your current address. Confirm or edit it — leave it blank to set it later.",
+    "save": "Save & continue",
+    "saving": "Saving…",
+    "saveError": "Could not save the public base URL. You can set it later in Server settings."
+  },
+  "provider": {
+    "title": "Connect source control",
+    "desc": "Link a GitHub App or GitLab OAuth app to trigger runs on push and report status back. Optional — you can also use a manual Git URL.",
+    "needsBaseUrl": "Set a public base URL first so callback and webhook URLs can be generated. You can still connect now and finish later.",
+    "connected": "A source-control provider is configured.",
+    "connect": "Connect a provider",
+    "later": "Configure later",
+    "manual": "Use a manual Git URL"
+  },
+  "execution": {
+    "title": "Execution readiness",
+    "descReady": "Something is available to run your pipelines.",
+    "descNone": "Nothing can run pipelines yet. Enable the in-process worker pool or connect an external worker.",
+    "internal": "In-process workers enabled ({{count}} slots).",
+    "external": "{{count}} external worker(s) online.",
+    "none": "No execution capacity detected.",
+    "ready": "You're ready to run pipelines.",
+    "configureWorkers": "Manage workers",
+    "enableInternal": "Enable in-process workers",
+    "skipAnyway": "Skip for now"
+  },
+  "recommendations": {
+    "title": "Before production",
+    "desc": "Optional but recommended for a real deployment. Each opens its settings — nothing here is required to continue.",
+    "done": "Configured",
+    "secretKey": "Set FW_SECRET_KEY",
+    "secretKeyDesc": "A stable secret key so sessions and encrypted values survive restarts.",
+    "mfa": "Enable multi-factor auth",
+    "mfaDesc": "Add a second factor to admin sign-in.",
+    "retention": "Review retention & storage",
+    "retentionDesc": "Decide how long runs, logs, and artifacts are kept.",
+    "invite": "Invite your team",
+    "inviteDesc": "Add users so others can create and run projects."
+  },
+  "finish": {
+    "title": "You're set up",
+    "desc": "Create your first project, or head into your workspace and explore.",
+    "createProject": "Create your first project",
+    "goToWorkspace": "Go to workspace"
+  }
+}

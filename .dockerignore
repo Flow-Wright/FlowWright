@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+.git
+.github
+.changeset
+.claude
+**/.flowwright
+**/*.log
+.DS_Store
+docs
+e2e

@@ -1,0 +1,573 @@
+/* Auth / session */
+/* Standalone full-screen sign-in (no app shell): a split-panel card (brand/mascot +
+   form) centred on a flat field. Themes light/dark via data-theme. */
+.auth-shell { position: relative; min-height: 100vh; background: var(--sg-deep); }
+
+/* Shared public top bar (login / register / setup): brand left, language right.
+   Overlays the page gradient (absolute, no reflow of the 100vh content) so the
+   selector has one consistent home across every unauthenticated surface. */
+.public-topbar {
+  /* Above the first-run welcome overlay (.fw-welcome, z-index 5) so the bar is
+     present on every public surface — including the welcome splash — not just
+     after it. Still below toast notifications. */
+  position: absolute; top: 0; inset-inline: 0; z-index: 6;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; pointer-events: none;
+}
+.public-topbar > * { pointer-events: auto; }
+.public-topbar__brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  color: #f3f7f8;
+}
+.public-topbar__brand img { width: 28px; height: 28px; object-fit: contain; }
+.public-topbar__wordmark { font: 700 17px/1 "Space Grotesk Variable", system-ui, sans-serif; letter-spacing: -.01em; }
+:root[data-theme="light"] .public-topbar__brand { color: #0e1a1f; }
+.public-topbar__actions { display: inline-flex; align-items: center; gap: 8px; }
+.public-topbar__actions .language-picker.compact { margin-inline-start: 0; }
+/* Minimal theme toggle, styled to match the compact language chip. */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0; border: 1px solid var(--border); border-radius: 7px;
+  background: var(--sg-panel); color: var(--dim); cursor: pointer; transition: border-color .12s, color .12s;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--text); }
+.theme-toggle .icon { width: 16px; height: 16px; }
+@media (max-width: 560px) {
+  .public-topbar { padding: 12px 16px; }
+}
+
+/* === Login ============================
+   Self-contained palette so the screen renders exactly as designed; tokens are
+   defined here (dark) and remapped under [data-theme="light"] below. */
+.fw-login {
+  --lg-mono: ui-monospace, monospace;
+  --lg-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --lg-body: "Hanken Grotesk Variable", system-ui, sans-serif;
+  /* dark (default) */
+  --lg-card: #0c212d; --lg-card-bd: #0a1a23;
+  --lg-brand: var(--sg-chrome); --lg-brand-bd: #14303d;
+  --lg-brand-grad: radial-gradient(120% 90% at 50% 8%, #123244 0%, #0d2532 60%, #0a1c27 100%);
+  --lg-mascot-shadow: radial-gradient(ellipse, rgba(0, 0, 0,.42) 0%, rgba(0, 0, 0, 0) 70%);
+  --lg-feature-fg: #b7c7ce; --lg-check-bg: #14342a; --lg-check-fg: #4cb881;
+  --lg-ink: #f3f7f8; --lg-ink-soft: #eef4f5; --lg-dim: #93a8b1; --lg-faint: #88a0ab;
+  --lg-accent: #5ba3c2; --lg-accent-hover: #6fb6d2; --lg-on-accent: #0c212d; --lg-accent-weight: 700;
+  --lg-input-bg: var(--sg-inset); --lg-input-bd: var(--sg-strong);
+  --lg-focus-ring: rgba(91, 163, 194,.25);
+  --lg-divider: #1d3441; --lg-orange: #e08529;
+  --lg-gh-bg: #13313f; --lg-gh-bd: #21384a; --lg-gh-fg: #eef4f5;
+  --lg-prov-bg: #0e2734; --lg-prov-bd: #21384a; --lg-prov-fg: #eef4f5;
+  --lg-glow: radial-gradient(circle, rgba(91, 163, 194,.14) 0%, rgba(91, 163, 194, 0) 70%);
+
+  display: flex; width: 100%; min-height: 100vh;
+  background: var(--lg-card);
+  overflow: hidden;
+  font-family: var(--lg-body); color: var(--lg-ink);
+}
+
+/* brand / mascot panel */
+.fw-login__brand {
+  flex: 1; min-width: 0; position: relative; background: var(--lg-brand-grad); border-inline-end: 1px solid var(--lg-brand-bd);
+  padding: 44px 46px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+.fw-login__brand > * { width: 100%; max-width: 474px; }
+.fw-login__brand > .fw-login__lockup { align-self: flex-start; }
+.fw-login__hero { align-self: center; }
+.fw-login__lockup { display: flex; align-items: center; gap: 10px; }
+.fw-login__icon { width: 28px; height: 28px; display: block; }
+.fw-login__wordmark { font: 600 19px/1 var(--lg-display); letter-spacing: -.005em; color: var(--lg-ink-soft); }
+
+.fw-login__hero { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 10px 0 4px; }
+/* Hopping mascot — no disc; a ground shadow tracks the hop. */
+.fw-login__mascot-wrap { display: flex; flex-direction: column; align-items: center; }
+.fw-login__mascot { width: 186px; height: 186px; display: block; object-fit: contain; cursor: pointer; will-change: transform; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .38)); }
+.fw-login__mascot-shadow { width: 132px; height: 18px; margin-top: -2px; border-radius: 50%; background: var(--lg-mascot-shadow); opacity: .5; will-change: transform, opacity; }
+.fw-login__mascot, .fw-login__mobile-mascot { animation: login-hop 3s cubic-bezier(.5,.05,.3,1) infinite; }
+.fw-login__mascot-shadow, .fw-login__mobile-shadow { animation: login-shadow 3s cubic-bezier(.5,.05,.3,1) infinite; }
+@keyframes login-hop { 0%,58%,100% { transform: none; } 64% { transform: translateY(-24px) scale(1.06); } 86% { transform: scale(1.06,.9); } }
+@keyframes login-shadow { 0%,58%,100% { transform: scaleX(1); opacity: .5; } 76% { transform: scaleX(.55); opacity: .22; } 86% { transform: scaleX(1.1); opacity: .55; } }
+.fw-login__headline { font: 600 26px/1.2 var(--lg-display); letter-spacing: -.01em; color: var(--lg-ink); margin-top: 24px; }
+.fw-login__pitch { font: 400 14.5px/1.6 var(--lg-body); color: var(--lg-dim); margin: 11px 0 0; max-width: 300px; }
+
+/* Feature bullets pinned to the panel foot so the hero stays vertically centered. */
+.fw-login__features { position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.fw-login__features li { display: flex; align-items: center; gap: 11px; font: 500 13.5px/1.4 var(--lg-body); color: var(--lg-feature-fg); }
+.fw-login__check { width: 22px; height: 22px; flex: none; border-radius: 99px; background: var(--lg-check-bg); color: var(--lg-check-fg); display: grid; place-items: center; }
+.fw-login__check svg { width: 12px; height: 12px; stroke-width: 3.2; }
+
+/* sign-in panel */
+.fw-login__form { position: relative; flex: 1; padding: 60px 64px; display: flex; flex-direction: column; justify-content: center; }
+.fw-login__glow { position: absolute; top: -120px; right: -100px; width: 460px; height: 460px; border-radius: 50%; background: var(--lg-glow); pointer-events: none; }
+.fw-login__mobile-brand { display: none; }
+
+.fw-login__stage { position: relative; z-index: 1; display: flex; justify-content: center; }
+.fw-login__card { max-width: 368px; width: 100%; display: flex; flex-direction: column; }
+.fw-login__title { font: 600 28px/1.1 var(--lg-display); letter-spacing: -.015em; color: var(--lg-ink); margin: 0; }
+.fw-login__rule { width: 32px; height: 3px; border-radius: 2px; background: var(--lg-orange); margin: 13px 0 14px; }
+.fw-login__sub { font: 400 15px/1.5 var(--lg-body); color: var(--lg-dim); margin: 0 0 24px; }
+
+/* Provider sign-in (GitHub / SSO) — present but disabled until the backend has OAuth/SSO. */
+.fw-login__providers { display: flex; flex-direction: column; gap: 10px; }
+.fw-login__provider {
+  position: relative; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border-radius: 10px; font: 600 14.5px/1 var(--lg-body); cursor: pointer; transition: background .15s;
+  background: var(--lg-prov-bg); border: 1px solid var(--lg-prov-bd); color: var(--lg-prov-fg);
+}
+.fw-login__provider--github { background: var(--lg-gh-bg); border-color: var(--lg-gh-bd); color: var(--lg-gh-fg); }
+.fw-login__provider-logo { width: 18px; height: 18px; flex: none; }
+.fw-login__provider:disabled { cursor: default; opacity: .68; }
+.fw-login__soon {
+  position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
+  font: 600 9px/1 var(--lg-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--lg-faint);
+  background: color-mix(in srgb, var(--lg-faint) 18%, transparent); border-radius: 5px; padding: 3px 6px;
+}
+.fw-login__or { display: flex; align-items: center; gap: 14px; margin: 22px 0 2px; }
+.fw-login__or::before, .fw-login__or::after { content: ""; flex: 1; height: 1px; background: var(--lg-divider); }
+.fw-login__or span { font: 500 10.5px/1 var(--lg-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lg-faint); }
+
+.fw-login__field { margin-top: 16px; display: flex; flex-direction: column; }
+.fw-login__field label { font: 600 10.5px/1 var(--lg-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--lg-faint); margin-bottom: 7px; }
+.fw-login__field input,
+.fw-login__field .reveal-input input {
+  width: 100%; height: 46px; padding: 0 14px; background: var(--lg-input-bg);
+  border: 1px solid var(--lg-input-bd); border-radius: 10px; color: var(--lg-ink);
+  font: 400 15px/1 var(--lg-body); outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.fw-login__field .reveal-input input { padding-inline-end: 44px; }
+.fw-login__field input::placeholder,
+.fw-login__field .reveal-input input::placeholder { color: var(--lg-faint); }
+.fw-login__field input:focus,
+.fw-login__field .reveal-input input:focus { border-color: var(--lg-accent); box-shadow: 0 0 0 3px var(--lg-focus-ring); }
+.fw-login__field label .opt { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--lg-faint); }
+.fw-login__hint { font: 400 12.5px/1.45 var(--lg-body); color: var(--lg-dim); margin: 7px 0 0; }
+.fw-login__hint code { font: 400 11.5px/1.4 var(--lg-mono); background: color-mix(in srgb, var(--lg-faint) 14%, transparent); border-radius: 5px; padding: 1px 5px; }
+
+/* RevealInput inside the login: position the eye toggle inside the bordered field */
+.fw-login__field .reveal-input { position: relative; }
+.fw-login__field .reveal-btn {
+  position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  background: none; border: none; color: var(--lg-faint); cursor: pointer;
+}
+.fw-login__field .reveal-btn:hover { color: var(--lg-dim); }
+.fw-login__field .reveal-btn .icon { width: 18px; height: 18px; }
+
+.fw-login__error { margin-top: 14px; padding: 10px 13px; font: 400 12.5px/1.5 var(--lg-body); color: #ffb3ad; border: 1px solid rgba(255, 90, 82, .35); background: rgba(255, 90, 82, .1); border-radius: 9px; }
+
+.fw-login__submit {
+  margin-top: 22px; height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  background: var(--lg-accent); border: none; border-radius: 10px; color: var(--lg-on-accent);
+  font: var(--lg-accent-weight) 15px/1 var(--lg-body); cursor: pointer; transition: background .15s;
+}
+.fw-login__submit:hover { background: var(--lg-accent-hover); }
+.fw-login__submit:disabled { opacity: .6; cursor: default; }
+.fw-login__submit .icon { width: 17px; height: 17px; }
+
+.fw-login__foot { position: relative; z-index: 1; display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 28px; font: 400 12px/1.6 var(--lg-body); color: var(--lg-faint); }
+.fw-login__foot a { color: var(--lg-dim); text-decoration: none; transition: color .15s ease; }
+.fw-login__foot a:hover { color: var(--lg-ink-soft); }
+
+/* Light theme remaps the login tokens. */
+:root[data-theme="light"] .fw-login {
+  --lg-card: #ffffff; --lg-card-bd: #e6eaec;
+  --lg-brand: #edf3f3; --lg-brand-bd: #e1e9e9;
+  --lg-brand-grad: radial-gradient(120% 90% at 50% 8%, #eef5f5 0%, #e4eeee 60%, #dde9e9 100%);
+  --lg-mascot-shadow: radial-gradient(ellipse, rgba(20, 50, 60,.22) 0%, rgba(20, 50, 60, 0) 70%);
+  --lg-feature-fg: #3f5057; --lg-check-bg: #dcebe4; --lg-check-fg: #2f7d52;
+  --lg-ink: #0e1a1f; --lg-ink-soft: #0e1a1f; --lg-dim: #566a71; --lg-faint: #5f6a70;
+  --lg-accent: #2c6a87; --lg-accent-hover: #357a9a; --lg-on-accent: #ffffff; --lg-accent-weight: 600;
+  --lg-input-bg: #ffffff; --lg-input-bd: #dce2e4;
+  --lg-focus-ring: rgba(44, 106, 135,.18);
+  --lg-divider: #e4e8ea;
+  --lg-gh-bg: #18222a; --lg-gh-bd: transparent; --lg-gh-fg: #ffffff;
+  --lg-prov-bg: #ffffff; --lg-prov-bd: #dce2e4; --lg-prov-fg: #25313a;
+  --lg-glow: none;
+}
+:root[data-theme="light"] .fw-login .fw-login__mascot { filter: drop-shadow(0 6px 10px rgba(20, 50, 60, .13)); }
+
+/* Narrow screens: drop the brand panel, centre a compact mobile brand + form. */
+@media (max-width: 880px) {
+  .fw-login { flex-direction: column; }
+  .fw-login__brand { display: none; }
+  .fw-login__form { padding: 48px 28px 28px; justify-content: flex-start; }
+  .fw-login__glow { display: none; }
+  .fw-login__mobile-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .fw-login__mobile-mascot-wrap { display: flex; flex-direction: column; align-items: center; }
+  .fw-login__mobile-mascot { width: 114px; height: 114px; display: block; object-fit: contain; cursor: pointer; will-change: transform; filter: drop-shadow(0 5px 10px rgba(0, 0, 0, .4)); }
+  .fw-login__mobile-shadow { width: 80px; height: 12px; margin-top: -2px; border-radius: 50%; background: var(--lg-mascot-shadow); opacity: .5; will-change: transform, opacity; }
+  .fw-login__lockup--mobile { gap: 8px; }
+  .fw-login__lockup--mobile .fw-login__icon { width: 23px; height: 23px; }
+  .fw-login__lockup--mobile .fw-login__wordmark { font-size: 15px; }
+  .fw-login__card { max-width: 100%; }
+}
+:root[data-theme="light"] .fw-login .fw-login__mobile-mascot { filter: drop-shadow(0 5px 8px rgba(20, 50, 60, .14)); }
+
+/* ============================================================================
+   First-run setup wizard.
+   A centered two-step card (Verify → Account). Dark tokens are the base; the
+   light override mirrors the design's "Desktop · Light". Shares the login fonts.
+   ============================================================================ */
+.fw-setup {
+  --st-mono: ui-monospace, monospace;
+  --st-display: "Space Grotesk Variable", system-ui, sans-serif;
+  --st-body: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --st-bg-grad: radial-gradient(130% 100% at 50% -8%, #123244 0%, #0d2532 55%, #0a1c27 100%);
+  --st-card: #0f2733; --st-card-bd: #18313d; --st-card-shadow: 0 12px 34px rgba(6, 16, 22,.4);
+  --st-ink: #f3f7f8; --st-dim: #93a8b1; --st-faint: #6d8590; --st-label: #b7c7ce;
+  --st-accent: #5ba3c2; --st-accent-hover: #6fb6d2; --st-on-accent: #0c212d; --st-accent-weight: 700;
+  --st-accent-ring: rgba(91, 163, 194,.16);
+  --st-input-bg: #0e2734; --st-input-bd: #21384a; --st-focus-ring: rgba(91, 163, 194,.25);
+  --st-orange: #e08529; --st-eyebrow: #5ba3c2;
+  --st-step-line: #1d3441; --st-step-idle-bg: #0e2734; --st-step-idle-bd: #294555; --st-step-idle-fg: #6d8590;
+  --st-done: #3f9d6a; --st-done-on: #06140c; --st-done-line: #2f6b4e; --st-done-label: #b7c7ce;
+  --st-term-bg: #081821; --st-term-bd: #14303d; --st-term-head-bd: #122c38;
+  --st-term-muted: #6d8590; --st-term-prompt: #5ba3c2; --st-term-pw: #e3b341; --st-term-caret: #cfe6dd;
+  --st-strong: #4cb881; --st-meter-track: #1d3441;
+  --st-success: #7fc9a0; --st-shield: #7d919a; --st-mascot-shadow: 0 6px 12px rgba(0, 0, 0,.4);
+
+  min-height: 100vh; display: flex; justify-content: center; align-items: center;
+  background: var(--st-bg-grad); font-family: var(--st-body); color: var(--st-ink);
+  /* No own scroll container: the element auto-grows with `min-height` and the page
+     scrolls for tall content. A local `overflow-y: auto` here would instead flash its
+     own scrollbar when the stage's entrance transform transiently extends overflow.
+     `align-items: center` vertically centers the stage; since the box grows to
+     max(100vh, content), tall content still scrolls the page rather than clipping. */
+}
+:root[data-theme="light"] .fw-setup {
+  --st-bg-grad: radial-gradient(130% 100% at 50% -8%, #eef5f5 0%, #e7f0f0 55%, #dfeaea 100%);
+  --st-card: #ffffff; --st-card-bd: #e7ecee; --st-card-shadow: 0 10px 34px rgba(20, 40, 55,.08);
+  --st-ink: #0e1a1f; --st-dim: #566a71; --st-faint: #8a95a0; --st-label: #3f5057;
+  --st-accent: #2c6a87; --st-accent-hover: #357a9a; --st-on-accent: #ffffff; --st-accent-weight: 600;
+  --st-accent-ring: rgba(44, 106, 135,.14);
+  --st-input-bg: #fbfcfc; --st-input-bd: #dce2e4; --st-focus-ring: rgba(44, 106, 135,.18);
+  --st-eyebrow: #2c6a87;
+  --st-step-line: #e0e6e8; --st-step-idle-bg: #ffffff; --st-step-idle-bd: #d3dce0; --st-step-idle-fg: #9aa6ab;
+  --st-done: #2f7d52; --st-done-on: #ffffff; --st-done-line: #7fbd9b; --st-done-label: #3f5057;
+  /* the terminal stays dark in both themes — it's a terminal */
+  --st-strong: #2f7d52; --st-meter-track: #e3e8ea;
+  --st-success: #5c9c78; --st-shield: #7a8a91; --st-mascot-shadow: 0 6px 10px rgba(20, 50, 60,.16);
+}
+
+.fw-setup__stage {
+  width: 100%; max-width: 540px; display: flex; flex-direction: column; align-items: center;
+  padding: 32px 20px;
+  animation: st-stage-in .5s ease both;
+}
+
+.fw-setup__mascot-wrap { width: 128px; height: 128px; display: grid; place-items: center; }
+.fw-setup__mascot {
+  width: 96px; height: 96px; display: block; object-fit: contain; transform-origin: 50% 82%;
+  filter: drop-shadow(var(--st-mascot-shadow));
+  animation: st-beaverArrive .8s cubic-bezier(.5, .05, .3, 1) both, st-beaverWave 3.6s ease-in-out .8s infinite;
+}
+
+.fw-setup__card {
+  width: 100%; max-width: 472px; margin-top: 20px; padding: 26px 34px 30px;
+  background: var(--st-card); border: 1px solid var(--st-card-bd); border-radius: 18px; box-shadow: var(--st-card-shadow);
+}
+.fw-setup__eyebrow {
+  font: 600 11px/1 var(--st-mono); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--st-eyebrow); text-align: center; margin-bottom: 16px;
+}
+
+/* stepper */
+.fw-setup__steps { list-style: none; margin: 0 0 22px; padding: 0; display: flex; align-items: flex-start; justify-content: center; }
+/* Positioned so the dots (and the active dot's ring) paint above the connector
+   bars that tuck under them, instead of the bar overlapping the previous dot. */
+.fw-setup__step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 96px; }
+.fw-setup__dot {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 13px/1 var(--st-body);
+}
+.fw-setup__dot .icon { width: 14px; height: 14px; stroke-width: 3; }
+.fw-setup__dot.is-active { background: var(--st-accent); color: var(--st-on-accent); box-shadow: 0 0 0 4px var(--st-accent-ring); }
+.fw-setup__dot.is-idle { background: var(--st-step-idle-bg); border: 1.5px solid var(--st-step-idle-bd); color: var(--st-step-idle-fg); }
+.fw-setup__dot.is-done { background: var(--st-done); color: var(--st-done-on); }
+.fw-setup__step-label { font: 600 11.5px/1.2 var(--st-body); color: var(--st-ink); margin-top: 8px; }
+.fw-setup__dot.is-idle + .fw-setup__step-label { font-weight: 500; color: var(--st-faint); }
+.fw-setup__dot.is-done + .fw-setup__step-label { font-weight: 500; color: var(--st-done-label); }
+/* Sits in the gap between dots — a positive inset keeps it clear of each dot
+   (and the active dot's ring) rather than tucking under them. */
+.fw-setup__connector { flex: 1; height: 2px; max-width: 44px; margin: 14px 8px 0; background: var(--st-step-line); }
+.fw-setup__connector.is-done { background: var(--st-done-line); }
+
+.fw-setup__title { font: 600 25px/1.15 var(--st-display); letter-spacing: -.015em; color: var(--st-ink); margin: 0; text-align: center; }
+.fw-setup__rule { width: 32px; height: 3px; border-radius: 2px; background: var(--st-orange); margin: 12px auto; }
+.fw-setup__sub { font: 400 14px/1.55 var(--st-body); color: var(--st-dim); margin: 0 auto 20px; text-align: center; max-width: 380px; }
+
+/* terminal hint */
+.fw-setup__term { background: var(--st-term-bg); border: 1px solid var(--st-term-bd); border-radius: 11px; overflow: hidden; margin-bottom: 20px; }
+.fw-setup__term-head { display: flex; align-items: center; gap: 7px; padding: 9px 12px; border-bottom: 1px solid var(--st-term-head-bd); }
+.fw-setup__tl { width: 9px; height: 9px; border-radius: 50%; }
+.fw-setup__tl--r { background: #ff5f57; }
+.fw-setup__tl--y { background: #febc2e; }
+.fw-setup__tl--g { background: #28c840; }
+.fw-setup__term-title { font: 500 10.5px/1 var(--st-mono); letter-spacing: .08em; color: var(--st-term-muted); margin-inline-start: 6px; }
+.fw-setup__term-body { padding: 12px 14px; font: 500 12px/1.7 var(--st-mono); }
+.fw-setup__term-cmd { color: var(--st-term-muted); word-break: break-all; }
+.fw-setup__term-prompt { color: var(--st-term-prompt); }
+.fw-setup__term-out { color: var(--st-term-pw); letter-spacing: .02em; }
+.fw-setup__caret { display: inline-block; width: 7px; height: 14px; background: var(--st-term-caret); margin-inline-start: 4px; vertical-align: -2px; animation: st-caret 1.1s step-end infinite; }
+
+/* fields */
+.fw-setup__field { margin-top: 14px; }
+.fw-setup__field:first-of-type { margin-top: 0; }
+.fw-setup__field label { display: block; font: 600 12.5px/1 var(--st-body); color: var(--st-label); margin: 0 0 7px; }
+.fw-setup__field label .opt { font-weight: 400; color: var(--st-faint); }
+.fw-setup__field input,
+.fw-setup__field .reveal-input input {
+  width: 100%; height: 46px; padding: 0 14px; box-sizing: border-box; background: var(--st-input-bg);
+  border: 1px solid var(--st-input-bd); border-radius: 10px; color: var(--st-ink);
+  font: 400 15px/1 var(--st-body); outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.fw-setup__field .reveal-input { position: relative; }
+.fw-setup__field .reveal-input input { padding-inline-end: 44px; }
+.fw-setup__field input::placeholder,
+.fw-setup__field .reveal-input input::placeholder { color: var(--st-faint); }
+.fw-setup__field input:focus,
+.fw-setup__field .reveal-input input:focus { border-color: var(--st-accent); box-shadow: 0 0 0 3px var(--st-focus-ring); }
+.fw-setup__field .reveal-btn {
+  position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; padding: 4px; color: var(--st-faint); cursor: pointer; display: flex;
+}
+.fw-setup__field .reveal-btn:hover { color: var(--st-dim); }
+.fw-setup__field .reveal-btn .icon { width: 18px; height: 18px; }
+.fw-setup__hint { font: 400 12px/1.5 var(--st-body); color: var(--st-faint); margin: 8px 0 0; }
+.fw-setup__hint--warn { color: var(--st-orange); }
+
+/* password strength meter */
+.fw-setup__meter { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+.fw-setup__meter-track { flex: 1; display: flex; gap: 4px; }
+.fw-setup__meter-track span { flex: 1; height: 4px; border-radius: 2px; background: var(--st-meter-track); }
+.fw-setup__meter-track span.is-on { background: var(--st-accent); }
+.fw-setup__meter-track[data-score="1"] span.is-on,
+.fw-setup__meter-track[data-score="2"] span.is-on { background: var(--st-orange); }
+.fw-setup__meter-track[data-score="4"] span.is-on { background: var(--st-strong); }
+.fw-setup__meter-label { font: 600 11.5px/1 var(--st-body); color: var(--st-accent); min-width: 42px; text-align: end; }
+.fw-setup__meter-label[data-score="1"], .fw-setup__meter-label[data-score="2"] { color: var(--st-orange); }
+.fw-setup__meter-label[data-score="4"] { color: var(--st-strong); }
+
+.fw-setup__error { margin-top: 16px; padding: 10px 13px; font: 400 12.5px/1.5 var(--st-body); color: #ffb3ad; border: 1px solid rgba(255, 90, 82, .35); background: rgba(255, 90, 82, .1); border-radius: 9px; }
+
+.fw-setup__submit {
+  width: 100%; height: 48px; margin-top: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  border: none; border-radius: 10px; background: var(--st-accent); color: var(--st-on-accent);
+  font: var(--st-accent-weight) 15px/1 var(--st-body); cursor: pointer; transition: background .15s;
+}
+.fw-setup__submit:hover { background: var(--st-accent-hover); }
+.fw-setup__submit:disabled { opacity: .6; cursor: default; }
+.fw-setup__submit .icon { width: 17px; height: 17px; stroke-width: 2.2; }
+
+.fw-setup__confirm-note { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 13px; font: 400 12.5px/1 var(--st-body); color: var(--st-success); }
+.fw-setup__confirm-note .icon { width: 14px; height: 14px; stroke-width: 2.4; }
+
+.fw-setup__foot { display: flex; align-items: center; gap: 8px; margin-top: 26px; font: 400 12.5px/1 var(--st-body); color: var(--st-shield); }
+.fw-setup__foot .icon { width: 15px; height: 15px; }
+
+/* Self-service registration: text-link actions shared by login and register. */
+.fw-setup__signin { margin-top: 16px; text-align: center; font: 400 12.5px/1.5 var(--st-body); color: var(--st-faint, var(--lg-faint)); }
+.fw-login__signup { margin-top: 16px; text-align: center; font: 400 12.5px/1.5 var(--lg-body); color: var(--lg-faint); }
+.fw-setup__signin button.fw-login__link,
+.fw-login__signup button.fw-login__link {
+  appearance: none; background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.fw-setup__signin button.fw-login__link { color: var(--st-accent); }
+.fw-login__signup button.fw-login__link { color: var(--lg-accent); }
+.fw-setup__signin button.fw-login__link:hover,
+.fw-login__signup button.fw-login__link:hover { text-decoration: underline; }
+.fw-setup__signin button.fw-login__link:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 2px; border-radius: 3px; }
+.fw-login__signup button.fw-login__link:focus-visible { outline: 2px solid var(--lg-accent); outline-offset: 2px; border-radius: 3px; }
+
+@keyframes st-beaverArrive {
+  0%   { opacity: 0; transform: scale(.55) rotate(-7deg); }
+  55%  { opacity: 1; transform: scale(1.08) rotate(3deg); }
+  76%  { transform: scale(.97) rotate(-1.5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes st-beaverWave { 0%, 100% { transform: rotate(-3.4deg); } 50% { transform: rotate(3.4deg); } }
+@keyframes st-caret { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fw-setup__mascot, .fw-setup__caret { animation: none; }
+}
+
+@media (max-width: 560px) {
+  .fw-setup__stage { padding: 24px 18px 24px; }
+  .fw-setup__card { padding: 22px 22px 26px; }
+  .fw-setup__mascot-wrap { width: 100px; height: 100px; margin-top: 14px; }
+  .fw-setup__mascot { width: 74px; height: 74px; }
+  .fw-setup__title { font-size: 22px; }
+}
+@keyframes st-stage-in { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
+
+/* ============================================================================
+   Getting-started wizard — layout-only additions on top of the `.fw-setup` card.
+   Actions, choice buttons, the detected-capacity status pill, and the
+   recommendation list. Colours come from the inherited `--st-*` tokens so both
+   themes work with no extra rules.
+   ============================================================================ */
+.gs-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+.gs-actions--stack { flex-direction: column; }
+.gs-actions--stack .btn { width: 100%; }
+.gs-actions--foot { justify-content: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--st-card-bd); }
+.gs-choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.gs-status {
+  display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; padding: 12px 14px;
+  border-radius: 11px; font: 500 13.5px/1.4 var(--st-body); border: 1px solid var(--st-card-bd); background: var(--st-input-bg);
+}
+.gs-status .icon { width: 18px; height: 18px; flex: none; }
+.gs-status.is-ok { color: var(--st-strong); }
+.gs-status.is-warn { color: var(--st-orange); }
+.gs-recs { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gs-rec {
+  width: 100%; justify-content: flex-start; gap: 12px; text-align: start; height: auto;
+  padding: 12px 14px; border: 1px solid var(--st-card-bd); background: var(--st-input-bg);
+}
+.gs-rec .icon { flex: none; }
+.gs-rec__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.gs-rec__title { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--st-ink); }
+.gs-rec__desc { font-weight: 400; font-size: 12.5px; color: var(--st-dim); white-space: normal; }
+.gs-rec__done { display: inline-flex; align-items: center; gap: 3px; font: 600 11px/1 var(--st-body); color: var(--st-strong); }
+.gs-rec__done .icon { width: 12px; height: 12px; }
+.gs-rec__go { flex: none; color: var(--st-faint); }
+
+/* ============================================================================
+   First-run welcome animation.
+   A full-screen scene that plays once before the setup wizard: the beaver "wakes",
+   a glow blooms, sparkles twinkle, then title / subtitle / CTA rise in. The design
+   loops for preview; here the entrance plays once and settles, then the CTA
+   crossfades into the wizard. Reuses the `.fw-setup` token palette; `--w-*` add the
+   welcome-only accents (light/dark).
+   ============================================================================ */
+/* Clip the transient entrance/exit transforms (welcome `w-leave` scale, wizard
+   `st-stage-in` rise) so the crossfade never flashes a scrollbar. Auto height, so
+   tall wizard content still grows the page and scrolls normally. */
+.fw-setup-flow { position: relative; min-height: 100vh; overflow: hidden; }
+
+.fw-welcome {
+  --w-bg: radial-gradient(120% 100% at 50% 32%, #123a44 0%, #0e2a35 52%, #0a1f29 100%);
+  --w-rule: #f0a04b;
+  --w-glow: radial-gradient(circle, rgba(91, 163, 194,.32) 0%, rgba(91, 163, 194, 0) 66%);
+  --w-dust: rgba(240, 160, 90,.5);
+  --w-shadow: radial-gradient(ellipse, rgba(0, 0, 0,.5) 0%, rgba(0, 0, 0, 0) 70%);
+  --w-dot-warm: rgba(240, 160, 90,.2); --w-dot-cool: rgba(91, 163, 194,.2);
+  --w-spark-warm: #f0a04b; --w-spark-cool: #7fc4dd;
+  --w-btn-shadow: 0 8px 22px rgba(0, 0, 0,.35);
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--w-bg); overflow: hidden;
+}
+:root[data-theme="light"] .fw-welcome {
+  --w-bg: radial-gradient(120% 100% at 50% 32%, #fbf4ea 0%, #eff5f2 52%, #e4eeec 100%);
+  --w-rule: #e08529;
+  --w-glow: radial-gradient(circle, rgba(240, 178, 120,.38) 0%, rgba(240, 178, 120, 0) 66%);
+  --w-dust: rgba(224, 133, 41,.5);
+  --w-shadow: radial-gradient(ellipse, rgba(20, 50, 60,.24) 0%, rgba(20, 50, 60, 0) 70%);
+  --w-dot-warm: rgba(224, 133, 41,.17); --w-dot-cool: rgba(44, 106, 135,.14);
+  --w-spark-warm: #e08529; --w-spark-cool: #2c6a87;
+  --w-btn-shadow: 0 8px 22px rgba(44, 106, 135,.28);
+}
+.fw-welcome.is-leaving { animation: w-leave .55s ease both; pointer-events: none; }
+
+.fw-welcome__dot { position: absolute; border-radius: 50%; animation: w-float ease-in-out infinite; }
+.fw-welcome__dot[data-tone="warm"] { background: var(--w-dot-warm); }
+.fw-welcome__dot[data-tone="cool"] { background: var(--w-dot-cool); }
+
+.fw-welcome__scene { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 0 24px; text-align: center; }
+.fw-welcome__stage { position: relative; width: 280px; height: 210px; display: flex; align-items: flex-end; justify-content: center; }
+.fw-welcome__glow { position: absolute; left: 50%; top: 44%; width: 320px; height: 320px; border-radius: 50%; background: var(--w-glow); transform: translate(-50%, -50%); animation: w-glow 5s ease-in-out infinite both; z-index: 0; }
+.fw-welcome__dust { position: absolute; left: 50%; top: 88%; width: 120px; height: 120px; border-radius: 50%; border: 2.5px solid var(--w-dust); transform: translate(-50%, -50%); opacity: 0; animation: w-dust 1.9s ease-out .35s both; z-index: 1; }
+.fw-welcome__spark { position: absolute; transform-origin: center; opacity: 0; animation: w-twinkle 4.6s ease-in-out infinite both; z-index: 3; }
+.fw-welcome__spark[data-tone="warm"] { fill: var(--w-spark-warm); }
+.fw-welcome__spark[data-tone="cool"] { fill: var(--w-spark-cool); }
+.fw-welcome__beaver { width: 190px; height: 190px; display: block; position: relative; z-index: 2; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .45)); transform-origin: 50% 88%; animation: w-wake 1.9s cubic-bezier(.5, .05, .3, 1) both, st-beaverWave 3.6s ease-in-out 1.9s infinite; }
+:root[data-theme="light"] .fw-welcome__beaver { filter: drop-shadow(0 8px 14px rgba(20, 50, 60, .18)); }
+.fw-welcome__shadow { width: 150px; height: 20px; border-radius: 50%; background: var(--w-shadow); margin-top: -6px; opacity: 0; transform-origin: 50% 50%; animation: w-shadow 1.9s cubic-bezier(.5, .05, .3, 1) both; }
+
+.fw-welcome__title { font: 700 42px/1.1 var(--st-display); letter-spacing: -.02em; color: var(--st-ink); margin: 30px 0 0; opacity: 0; animation: w-rise .7s cubic-bezier(.5, .05, .3, 1) 1s both; }
+.fw-welcome__rule { width: 42px; height: 3px; border-radius: 2px; background: var(--w-rule); margin: 16px 0 0; opacity: 0; animation: w-rise .7s cubic-bezier(.5, .05, .3, 1) 1.1s both; }
+.fw-welcome__sub { font: 400 17px/1.5 var(--st-body); color: var(--st-dim); margin: 15px 0 0; max-width: 420px; opacity: 0; animation: w-rise .7s cubic-bezier(.5, .05, .3, 1) 1.25s both; }
+.fw-welcome__cta {
+  height: 52px; padding: 0 28px; margin-top: 28px; display: inline-flex; align-items: center; gap: 10px;
+  border: none; border-radius: 12px; background: var(--st-accent); color: var(--st-on-accent);
+  font: var(--st-accent-weight) 16px/1 var(--st-body); cursor: pointer; box-shadow: var(--w-btn-shadow);
+  opacity: 0; animation: w-pop .6s cubic-bezier(.5, .05, .3, 1) 1.5s both; transition: background .15s;
+}
+.fw-welcome__cta:hover { background: var(--st-accent-hover); }
+.fw-welcome__cta .icon { width: 18px; height: 18px; stroke-width: 2.2; }
+
+@keyframes w-wake {
+  0%   { opacity: 0; transform: translateY(72px) scale(.2, .2); }
+  8%   { opacity: 0; transform: translateY(72px) scale(.2, .2); }
+  12%  { opacity: 1; }
+  30%  { transform: translateY(-12px) scale(1.18, .9); }
+  40%  { transform: translateY(0) scale(.94, 1.08); }
+  50%  { transform: translateY(0) scale(1.05, .96); }
+  58%  { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  66%  { transform: translateY(0) rotate(-8deg); }
+  74%  { transform: translateY(0) rotate(6deg); }
+  82%  { transform: translateY(0) rotate(-4deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1) rotate(0deg); }
+}
+@keyframes w-shadow {
+  0%, 8% { opacity: 0; transform: scaleX(.2); }
+  30%    { opacity: .5; transform: scaleX(1.12); }
+  50%    { opacity: .4; transform: scaleX(1); }
+  100%   { opacity: .4; transform: scaleX(1); }
+}
+@keyframes w-dust {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  15%  { opacity: .7; transform: translate(-50%, -50%) scale(.7); }
+  60%  { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+}
+@keyframes w-twinkle {
+  0%   { opacity: 0; transform: scale(0) rotate(0deg); }
+  12%  { opacity: 1; transform: scale(1) rotate(25deg); }
+  24%  { opacity: 0; transform: scale(.3) rotate(45deg); }
+  60%  { opacity: 0; transform: scale(0); }
+  70%  { opacity: .9; transform: scale(.9) rotate(20deg); }
+  82%  { opacity: 0; transform: scale(.3); }
+  100% { opacity: 0; }
+}
+@keyframes w-glow {
+  0%   { opacity: .6; transform: translate(-50%, -50%) scale(.9); }
+  50%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  100% { opacity: .6; transform: translate(-50%, -50%) scale(.9); }
+}
+@keyframes w-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@keyframes w-rise { 0% { opacity: 0; transform: translateY(18px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes w-pop {
+  0%   { opacity: 0; transform: scale(.7) translateY(10px); }
+  60%  { opacity: 1; transform: scale(1.08) translateY(0); }
+  78%  { transform: scale(.97); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes w-leave { 0% { opacity: 1; transform: scale(1) translateY(0); } 100% { opacity: 0; transform: scale(1.04) translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-welcome__beaver, .fw-welcome__glow, .fw-welcome__shadow, .fw-welcome__dot,
+  .fw-welcome__title, .fw-welcome__rule, .fw-welcome__sub, .fw-welcome__cta { animation: none; opacity: 1; transform: none; }
+  .fw-welcome__spark, .fw-welcome__dust { animation: none; opacity: 0; }
+  .fw-welcome.is-leaving { animation: none; opacity: 0; }
+}
+@media (max-width: 560px) {
+  .fw-welcome__stage { transform: scale(.82); }
+  .fw-welcome__title { font-size: 30px; }
+  .fw-welcome__sub { font-size: 15px; }
+}
+
+.token-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.token-form input { flex: 1 1 180px; }
+.token-form button, .login-actions button {
+  min-height: 32px;
+  border: 1px solid var(--border);
+  background: var(--sg-strong);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.token-form button:hover, .login-actions button:hover { border-color: var(--accent); background: rgba(56,167,224,.12); }
+.token-form button:disabled, .login-actions button:disabled { opacity: .55; cursor: default; }
+.login-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.session-status a { color: var(--accent); }

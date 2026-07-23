@@ -1,0 +1,138 @@
+import { describe, it, expect } from "vitest";
+import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { runCommand, validateCommand, explainCommand, listCommand, logsCommand, cleanCommand, doctorCommand } from "../src/commands.js";
+import type { Io } from "../src/io.js";
+
+const fixture = fileURLToPath(new URL("./fixtures/pipeline.ts", import.meta.url));
+
+function mkIo(over: Partial<Io> = {}): { io: Io; out: () => string; err: () => string } {
+  const outBuf: string[] = [];
+  const errBuf: string[] = [];
+  const io: Io = {
+    out: (s) => outBuf.push(s),
+    err: (s) => errBuf.push(s),
+    cwd: process.cwd(),
+    color: false,
+    json: false,
+    env: {},
+    ...over,
+  };
+  return { io, out: () => outBuf.join(""), err: () => errBuf.join("") };
+}
+
+describe("cli commands (e2e against a fixture pipeline.ts)", () => {
+  it("validate reports a valid pipeline", async () => {
+    const { io, out } = mkIo();
+    expect(await validateCommand(fixture, io)).toBe(0);
+    expect(out()).toContain("is valid");
+  });
+
+  it("explain lists stages and their commands", async () => {
+    const { io, out } = mkIo();
+    expect(await explainCommand(fixture, io)).toBe(0);
+    const text = out();
+    expect(text).toContain("Pipeline: fixture");
+    expect(text).toContain("greet");
+    expect(text).toContain("-e");
+  });
+
+  it("run loads, executes, streams output, and exits 0", async () => {
+    const { io, out } = mkIo();
+    expect(await runCommand(fixture, io)).toBe(0);
+    const text = out();
+    expect(text).toContain("hi-from-fixture");
+    expect(text).toContain("Run succeeded");
+  });
+
+  it("run --json emits NDJSON events", async () => {
+    const { io, out } = mkIo({ json: true });
+    expect(await runCommand(fixture, io)).toBe(0);
+    const lines = out().trim().split("\n").map((l) => JSON.parse(l) as { type: string });
+    expect(lines[0]?.type).toBe("run.started");
+    expect(lines.at(-1)?.type).toBe("run.finished");
+  });
+
+  it("reports a clear error when the file is missing", async () => {
+    const { io, err } = mkIo();
+    expect(await runCommand("does-not-exist.ts", io)).toBe(1);
+    expect(err()).toContain("not found");
+  });
+
+  it("auto-selects the GitHub reporter and writes a job summary", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "fw-gha-"));
+    const summary = join(dir, "summary.md");
+    const { io, out } = mkIo({ env: { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary } });
+    try {
+      expect(await runCommand(fixture, io)).toBe(0);
+      expect(out()).toContain("::group::Greet");
+      expect(out()).toContain("::endgroup::");
+      expect(await readFile(summary, "utf8")).toContain("## FlowWright — fixture");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("writes a JUnit report when --junit is given", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "fw-junit-"));
+    const out = join(dir, "report.xml");
+    const { io } = mkIo();
+    try {
+      expect(await runCommand(fixture, io, { junit: out })).toBe(0);
+      const xml = await readFile(out, "utf8");
+      expect(xml).toContain("<testsuite");
+      expect(xml).toContain('classname="fixture"');
+      expect(xml).toContain('name="greet"');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("records run history; list and logs read it back", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "fw-history-"));
+    try {
+      expect(await runCommand(fixture, mkIo({ cwd }).io)).toBe(0);
+
+      const list = mkIo({ cwd });
+      expect(await listCommand(list.io)).toBe(0);
+      expect(list.out()).toContain("fixture");
+      expect(list.out()).toContain("success");
+
+      const logs = mkIo({ cwd });
+      expect(await logsCommand(logs.io, "latest", undefined)).toBe(0);
+      expect(logs.out()).toContain("hi-from-fixture");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("clean purges local run history", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "fw-clean-"));
+    try {
+      expect(await runCommand(fixture, mkIo({ cwd }).io)).toBe(0);
+      expect(existsSync(join(cwd, ".flowwright", "state.db"))).toBe(true);
+
+      const clean = mkIo({ cwd });
+      expect(cleanCommand(clean.io, false)).toBe(0);
+      expect(clean.out()).toContain("cleaned");
+      expect(existsSync(join(cwd, ".flowwright", "state.db"))).toBe(false);
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
+  it("doctor checks the environment and validates the pipeline", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "fw-doctor-"));
+    try {
+      const { io, out } = mkIo({ cwd });
+      expect(await doctorCommand(fixture, io)).toBe(0);
+      expect(out()).toContain("loads and validates");
+      expect(out()).toContain("ready");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+});

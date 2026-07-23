@@ -1,0 +1,117 @@
+{
+  "unknown": "{{message}}",
+  "http": {
+    "unauthorized": "No tienes autorización. Vuelve a iniciar sesión.",
+    "forbidden": "Acceso denegado. El token actual no tiene permiso.",
+    "notFound": "No se ha encontrado.",
+    "failedWithStatus": "La solicitud ha fallado ({{status}})",
+    "failed": "La solicitud ha fallado."
+  },
+  "auth": {
+    "invalidCredentials": "El nombre de usuario o la contraseña no son válidos.",
+    "loginRequired": "Inicia sesión para continuar.",
+    "mfaInvalid": "Ese código no es válido.",
+    "mfaStepUpRequired": "Verifica tu identidad para continuar.",
+    "mfaEnrollmentRequired": "Configura la autenticación de dos factores para continuar.",
+    "mfaSessionRequired": "Esta acción requiere iniciar sesión en el navegador.",
+    "mfaReauthFailed": "La verificación falló. Comprueba tu contraseña y código.",
+    "mfaRequiredByPolicy": "Tu administrador exige MFA para esta cuenta.",
+    "mfaAlreadyEnabled": "La autenticación de dos factores ya está activada.",
+    "mfaNoPending": "Vuelve a iniciar el registro: la configuración expiró.",
+    "mfaNotEnabled": "La autenticación de dos factores no está activada.",
+    "mfaUnavailable": "La autenticación de dos factores no está disponible en este servidor.",
+    "mfaNoSelfReset": "No puedes restablecer tu propia MFA.",
+    "adminOnly": "Se requiere acceso de administrador."
+  },
+  "profile": {
+    "nameTaken": "Ese nombre ya está en uso.",
+    "emailTaken": "Ese correo electrónico ya está en uso."
+  },
+  "config": {
+    "invalidLocale": "El idioma seleccionado no es compatible."
+  },
+  "notifications": {
+    "emailDisabled": "El envío de correo no está configurado en este servidor.",
+    "noEmail": "Añade primero una dirección de correo a tu perfil.",
+    "alreadyVerified": "Tu correo ya está verificado.",
+    "badCode": "Ese código no es válido.",
+    "tooManyAttempts": "Demasiados intentos. Solicita un código nuevo.",
+    "testFailed": "No se pudo enviar la notificación de prueba. Comprueba la URL del webhook.",
+    "channelsDisabled": "El envío de webhooks no está disponible en este servidor."
+  },
+  "users": {
+    "notFound": "No se ha encontrado el usuario.",
+    "cannotChangeOwnRole": "No puedes cambiar tu propio rol.",
+    "cannotDemoteLastAdmin": "No puedes rebajar el rol del último administrador.",
+    "cannotDeleteOwnAccount": "No puedes eliminar tu propia cuenta.",
+    "cannotDeleteLastAdmin": "No puedes eliminar al último administrador."
+  },
+  "workspaces": {
+    "notFound": "No se ha encontrado el espacio de trabajo.",
+    "instanceAdminRequired": "Se necesita un administrador de la instancia.",
+    "slugTaken": "El identificador «{{slug}}» del espacio de trabajo ya está en uso.",
+    "memberNotFound": "No se ha encontrado al miembro del espacio de trabajo.",
+    "cannotChangeOwnRole": "No puedes cambiar tu propio rol en el espacio de trabajo.",
+    "cannotDemoteLastAdmin": "No puedes rebajar el rol del último administrador del espacio de trabajo.",
+    "cannotRemoveSelf": "No puedes eliminarte a ti mismo de un espacio de trabajo.",
+    "cannotRemoveLastAdmin": "No puedes eliminar al último administrador del espacio de trabajo."
+  },
+  "workerIdentities": {
+    "alreadyExists": "La identidad de agente «{{name}}» ya existe.",
+    "notFound": "No se ha encontrado la identidad de agente."
+  },
+  "runs": {
+    "notFound": "No se ha encontrado la ejecución.",
+    "comparisonNotFound": "No se ha encontrado la ejecución de comparación.",
+    "noProjectForBaseline": "Esta ejecución no tiene ningún proyecto del que seleccionar una referencia.",
+    "noSuccessfulBaseline": "No hay ninguna ejecución correcta anterior disponible para compararla.",
+    "comparisonScopeMismatch": "La ejecución de comparación debe pertenecer al mismo proyecto y espacio de trabajo.",
+    "onlyProjectRunsRetry": "Solo se pueden reintentar ejecuciones de proyectos.",
+    "projectDeleted": "El proyecto ya no existe.",
+    "noStoredPlan": "No hay ningún plan guardado que se pueda repetir. En su lugar, debes reintentar la ejecución del proyecto.",
+    "policyViolation": "La ejecución incumple una política de ejecución.",
+    "invalidPlan": "El plan de ejecución no es válido."
+  },
+  "projects": {
+    "notFound": "No se ha encontrado el proyecto.",
+    "duplicateName": "Ya existe un proyecto con este nombre en este espacio de trabajo."
+  },
+  "workers": {
+    "notFound": "No se ha encontrado el agente."
+  },
+  "credentials": {
+    "notConfigured": "Las credenciales no están configuradas. Configura primero FW_SECRET_KEY.",
+    "alreadyExists": "La credencial «{{name}}» ya existe en este ámbito.",
+    "notFound": "No se ha encontrado la credencial.",
+    "typeMismatch": "No se puede cambiar el tipo de credencial. El tipo guardado es «{{type}}»."
+  },
+  "repositoryLinks": {
+    "notFound": "No se ha encontrado el enlace al repositorio.",
+    "installationNotFound": "No se ha encontrado la instalación en este espacio de trabajo.",
+    "repositoryNotVisible": "El repositorio no está visible a través de esta instalación.",
+    "linkedToAnotherProject": "El repositorio ya está enlazado a otro proyecto.",
+    "projectAlreadyLinked": "El proyecto ya está enlazado a un repositorio.",
+    "alreadyLinkedInWorkspace": "El repositorio ya está enlazado en este espacio de trabajo.",
+    "providerUnavailable": "El proveedor de control de código fuente no está disponible."
+  },
+  "deliveries": {
+    "notFound": "No se ha encontrado la entrega.",
+    "onlyFailedRetry": "Solo se pueden reintentar las entregas fallidas.",
+    "noStoredEvent": "La entrega no tiene ningún evento guardado que se pueda repetir."
+  },
+  "installations": {
+    "notFound": "No se ha encontrado la instalación.",
+    "unknownProvider": "Proveedor de control de código fuente desconocido: {{provider}}.",
+    "alreadyConnectedToWorkspace": "La instalación ya está conectada a este espacio de trabajo.",
+    "alreadyConnected": "La instalación ya está conectada.",
+    "providerUnavailable": "El proveedor de control de código fuente no está disponible.",
+    "secretKeyRequired": "El proceso de instalación necesita una clave secreta configurada.",
+    "noRedirectInstall": "{{provider}} no dispone de un proceso de instalación con redirección. Usa la ruta de instalación directa.",
+    "invalidState": "El estado de la instalación no es válido o ha caducado.",
+    "stateProviderMismatch": "El estado de la instalación no corresponde al proveedor.",
+    "stateAlreadyUsed": "El estado de la instalación ya se ha utilizado."
+  },
+  "providerConfig": {
+    "secretKeyRequired": "No se pueden guardar los secretos del proveedor hasta que se configure FW_SECRET_KEY."
+  }
+}
