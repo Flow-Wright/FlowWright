@@ -100,7 +100,7 @@ describe("Workers page", () => {
     expect(screen.getAllByText("trusted").length).toBeGreaterThan(0);
     expect(screen.getAllByText("docker").length).toBeGreaterThan(0);
     expect(screen.getAllByText("draining").length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("img", { name: "status: stale" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("stale", { selector: ".workers-status" }).length).toBeGreaterThan(0);
     expect(screen.getByRole("columnheader", { name: "Heartbeat" })).toBeTruthy();
     expect(screen.getAllByText("Healthy")).toHaveLength(3);
     expect(screen.getByText(/\d+m ago/)).toBeTruthy();

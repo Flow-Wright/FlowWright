@@ -28,7 +28,7 @@ jobs:
           node-version: 24
           cache: pnpm
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@latest # Trusted Publishing needs npm >= 11.5.1
+      - run: npm install -g npm@11 # Trusted Publishing needs npm >= 11.5.1; pin <12 (v12 hard-errors on pnpm's --git-checks flag)
       - run: pnpm install --frozen-lockfile
       - uses: changesets/action@v1
         with:

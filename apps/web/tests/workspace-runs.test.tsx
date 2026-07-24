@@ -62,7 +62,7 @@ describe("WorkspaceRunsPage", () => {
     await screen.findByRole("link", { name: "api run-2" });
     // The native <select> is now the Signal Select combobox: open it, pick "failed".
     fireEvent.click(screen.getByLabelText("Filter by status"));
-    fireEvent.click(screen.getByText("failed"));
+    fireEvent.click(screen.getByRole("option", { name: "failed" }));
     await waitFor(() => expect(workspaceRuns).toHaveBeenCalledWith("ws-a", expect.objectContaining({ status: "failed" })));
   });
 });

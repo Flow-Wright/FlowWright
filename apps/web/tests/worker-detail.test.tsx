@@ -68,7 +68,7 @@ describe("Worker detail page", () => {
     renderDetail();
 
     expect(await screen.findByRole("heading", { name: worker.host })).toBeTruthy();
-    expect(screen.getByRole("img", { name: "status: online" })).toBeTruthy();
+    expect(screen.getByText("online", { selector: ".workers-status" })).toBeTruthy();
     expect(screen.getAllByText(worker.version).length).toBeGreaterThan(0);
     expect(screen.getAllByText("ci").length).toBeGreaterThan(0);
     expect(screen.getAllByText("production").length).toBeGreaterThan(0);
