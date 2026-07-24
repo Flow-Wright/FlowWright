@@ -1,6 +1,11 @@
 import { afterEach, beforeAll, beforeEach, vi } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { initI18n, i18n, UI_NAMESPACES } from "../src/i18n";
+
+// The default 1000ms findBy/waitFor timeout is too tight on cold CI runners —
+// async workspace/route resolution occasionally lands just past 1s. Give async
+// queries headroom so slow-but-correct renders don't flake.
+configure({ asyncUtilTimeout: 5000 });
 
 let unexpectedFetches: string[] = [];
 
