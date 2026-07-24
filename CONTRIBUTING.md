@@ -13,7 +13,7 @@ change ready to merge. For how the product works, start with the [documentation]
 
 ```console
 $ git clone https://github.com/Flow-Wright/FlowWright.git
-$ cd flowwright
+$ cd FlowWright
 $ nvm use
 $ corepack enable
 $ pnpm install
@@ -49,3 +49,15 @@ in the same PR.
 - Keep changes scoped and describe the behavior change, not just the files touched.
 - Make sure `pnpm gate` is green.
 - FlowWright is pre-release; APIs may still shift. Flag any breaking change clearly.
+
+## Releasing
+
+Releases are automated with [Changesets](https://github.com/changesets/changesets) — see
+`.github/workflows/release.yml`. You never run `changeset version` or `publish` by hand.
+
+1. **Add a changeset** with any user-facing change: `pnpm changeset` → pick the packages and
+   the semver bump, write a one-line summary. Commit the generated `.changeset/*.md` with your PR.
+2. **Merge to `main`.** The Release workflow batches pending changesets into a **"Version
+   Packages" PR** that bumps versions + updates changelogs.
+3. **Merge that PR** → the packages publish to npm via **Trusted Publishing (OIDC)** — no
+   npm token, provenance is automatic.
