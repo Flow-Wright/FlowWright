@@ -5,6 +5,7 @@
 <h1 align="center">FlowWright</h1>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@flowwright/cli"><img src="https://shieldcn.dev/badge/npm-%40flowwright%2Fcli-cb3837.svg?variant=outline&amp;logo=npm" alt="@flowwright/cli on npm" /></a>
   <a href="LICENSE"><img src="https://shieldcn.dev/badge/license-MIT-22c55e.svg?variant=outline&amp;logo=opensourceinitiative" alt="MIT license" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://shieldcn.dev/badge/TypeScript-native-3178c6.svg?variant=branded&amp;logo=typescript" alt="TypeScript native" /></a>
   <a href="https://nodejs.org/"><img src="https://shieldcn.dev/badge/Node.js-24%2B-5fa04e.svg?variant=outline&amp;logo=nodedotjs" alt="Requires Node.js 24 or newer" /></a>
@@ -91,28 +92,42 @@ untyped, tightly coupled shared automation.
 
 ## Try it
 
-FlowWright needs **Node.js 24+** and **pnpm 9**. To take the pre-release for a spin from
-source:
+The `flow` CLI needs **Node.js 24+**. Take it for a spin with no install:
 
 ```console
-$ git clone https://github.com/Flow-Wright/FlowWright.git
-$ cd flowwright
-$ corepack enable
-$ pnpm install
-$ pnpm build
-$ node apps/cli/dist/cli.js init
-$ node apps/cli/dist/cli.js run
+$ npx @flowwright/cli init
+$ npx @flowwright/cli run
 ```
 
-`flow init` sniffs out your package manager and scripts, then writes a starter `pipeline.ts`
-tailored to the repository — you're not staring at a blank file. Once it's installed as a
-package, your everyday workflow is just:
+Or install the `flow` command globally:
 
 ```console
+$ pnpm add -g @flowwright/cli   # or: npm i -g @flowwright/cli
 $ flow init
 $ flow explain
 $ flow run
 ```
+
+`flow init` sniffs out your package manager and scripts, then writes a starter `pipeline.ts`
+tailored to the repository — you're not staring at a blank file.
+
+<details>
+<summary>Build from source (for contributors)</summary>
+
+Working on FlowWright itself needs **Node.js 24+** and **pnpm 9**:
+
+```console
+$ git clone https://github.com/Flow-Wright/FlowWright.git
+$ cd FlowWright
+$ corepack enable
+$ pnpm install
+$ pnpm build
+$ node apps/cli/dist/cli.js init
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.
+
+</details>
 
 ## Adopt it at your own pace
 
