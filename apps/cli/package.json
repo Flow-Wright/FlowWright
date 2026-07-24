@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FlowWright CLI — the `flow` command.",
   "type": "module",
   "license": "MIT",
