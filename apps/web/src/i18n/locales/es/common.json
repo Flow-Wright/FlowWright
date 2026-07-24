@@ -1,0 +1,82 @@
+{
+  "language": {
+    "label": "Idioma",
+    "browserDefault": "Usar el idioma del navegador",
+    "deviceHint": "Se guarda en este dispositivo.",
+    "accountHint": "Se guarda en tu cuenta.",
+    "beta": "Versión preliminar"
+  },
+  "actions": {
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyError": "No se pudo copiar al portapapeles.",
+    "confirm": "Confirmar",
+    "dismiss": "Descartar",
+    "delete": "Eliminar",
+    "signOut": "Cerrar sesión",
+    "reloadView": "Volver a cargar la vista",
+    "backToDashboard": "Volver al panel",
+    "clear": "Borrar",
+    "apply": "Aplicar",
+    "reset": "Restablecer",
+    "done": "Listo"
+  },
+  "search": {
+    "label": "Buscar"
+  },
+  "loader": {
+    "preparing": "Preparando tu espacio de trabajo",
+    "messages": [
+      "Conectando con tu instancia…",
+      "Cargando tu espacio de trabajo…",
+      "Sincronizando ejecuciones recientes…",
+      "Ya casi está…"
+    ]
+  },
+  "status": {
+    "loading": "Cargando…",
+    "notFound": "No se ha encontrado.",
+    "unauthorized": "Inicia sesión para continuar.",
+    "forbidden": "No tienes permiso para ver esta página.",
+    "requestFailed": "No se ha podido cargar.",
+    "empty": "Todavía no hay nada aquí.",
+    "noMatch": "Ningún resultado coincide con estos filtros."
+  },
+  "navigation": {
+    "expandSidebar": "Expandir la barra lateral",
+    "collapseSidebar": "Contraer la barra lateral",
+    "administration": "Administración",
+    "profile": "Perfil",
+    "switchTheme": "Cambiar el tema",
+    "section": "Sección"
+  },
+  "accessibility": {
+    "actions": "Acciones",
+    "dismissNotification": "Descartar la notificación",
+    "filterOptions": "Filtrar las opciones",
+    "clearFilter": "Borrar el filtro",
+    "removeOption": "Quitar {{label}}",
+    "showValue": "Mostrar {{label}}",
+    "hideValue": "Ocultar {{label}}"
+  },
+  "select": {
+    "search": "Buscar en {{label}}…",
+    "options": "opciones",
+    "noMatches": "No hay coincidencias",
+    "noMatchesFor": "No hay coincidencias para «{{query}}»",
+    "selected_one": "{{count}} seleccionado",
+    "selected_other": "{{count}} seleccionados"
+  },
+  "confirm": {
+    "typeToConfirm": "Escribe {{value}} para confirmar"
+  },
+  "crash": {
+    "title": "Algo ha salido mal",
+    "description": "Se ha producido un error al mostrar la vista. Tu trabajo está a salvo: puedes volver atrás y seguir usando la aplicación.",
+    "detail": "Detalle del error"
+  }
+}

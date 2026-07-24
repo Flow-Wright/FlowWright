@@ -1,0 +1,49 @@
+{
+  "name": "@flowwright/server-host",
+  "version": "0.1.0",
+  "description": "FlowWright control-plane server — deployable composition root (apps/server).",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "flowwright-server": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "cd ../.. && FW_DATA_DIR=.flowwright-dev apps/server/node_modules/.bin/tsx --tsconfig apps/server/tsconfig.json apps/server/src/main.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/compress": "^9",
+    "@fastify/static": "^10",
+    "@flowwright/api-contract": "workspace:^",
+    "@flowwright/control-plane": "workspace:*",
+    "@flowwright/outbound-network": "workspace:*",
+    "@flowwright/provider-github": "workspace:*",
+    "@flowwright/provider-gitlab": "workspace:*",
+    "@flowwright/runtime": "workspace:*",
+    "@flowwright/store-postgres": "workspace:*",
+    "@flowwright/store-s3": "workspace:*",
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-fastify": "^11",
+    "fastify": "^5",
+    "nodemailer": "^9.0.3",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/nodemailer": "^8.0.1",
+    "@types/smtp-server": "^3.5.13",
+    "smtp-server": "^3.19.2",
+    "tsx": "^4.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

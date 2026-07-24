@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "locale": "ar-XB",
+  "name": "Mirrored Arabic",
+  "nativeName": "العربية (XB)",
+  "direction": "rtl",
+  "maintainers": [],
+  "status": "test",
+  "fallback": "en"
+}

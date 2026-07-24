@@ -1,0 +1,90 @@
+{
+  "account": {
+    "label": "Account: {{name}}",
+    "labelWithRole": "Account: {{name}} · {{role}}"
+  },
+  "navigation": {
+    "workspace": "Workspace navigation",
+    "instanceAdministration": "Instance administration navigation",
+    "open": "Open navigation",
+    "closeMenu": "Close menu",
+    "overview": "Overview",
+    "workspaces": "Workspaces",
+    "projects": "Projects",
+    "runs": "Runs",
+    "workers": "Workers",
+    "users": "Users",
+    "credentials": "Credentials",
+    "announcements": "Announcements",
+    "sourceControl": "Source control",
+    "audit": "Audit",
+    "serverSettings": "Server settings",
+    "members": "Members",
+    "integrations": "Integrations",
+    "activity": "Activity",
+    "settings": "Settings",
+    "new": "New",
+    "newProject": "New project",
+    "exitAdministration": "Exit administration",
+    "instanceAdministrationLink": "Instance administration"
+  },
+  "workspace": {
+    "yourWorkspace": "Your workspace",
+    "switch": "Switch workspace",
+    "archived": " (archived)",
+    "artifacts": "Workspace artifacts",
+    "artifactStorage": "Workspace artifact storage"
+  },
+  "roles": {
+    "admin": "Admin",
+    "member": "Member",
+    "viewer": "Viewer"
+  },
+  "search": {
+    "label": "Search runs and projects",
+    "dialog": "Search",
+    "placeholder": "Search runs, projects, branches…",
+    "allWorkspaces": "Search all workspaces…",
+    "enterWorkspace": "Enter a workspace to search.",
+    "noMatches": "No matching projects or runs.",
+    "projects": "Projects",
+    "runs": "Runs"
+  },
+  "commands": {
+    "group": "Commands",
+    "overview": "Go to overview",
+    "projects": "Go to projects",
+    "runs": "Go to runs",
+    "newProject": "New project",
+    "profile": "Profile",
+    "admin": "Instance administration",
+    "workers": "Workers",
+    "serverSettings": "Server settings",
+    "toggleTheme": "Toggle theme",
+    "shortcuts": "Keyboard shortcuts"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "open": "Open command palette",
+    "close": "Close dialog",
+    "navigate": "Move selection",
+    "select": "Open selection"
+  },
+  "topbar": {
+    "home": "FlowWright home",
+    "queue": "Queue depth · running",
+    "queueStatus": "queue <queued>{{queued}}</queued> · run <running>{{running}}</running>",
+    "openServer": "Open server — no authentication configured. Every visitor is an admin."
+  },
+  "security": {
+    "title": "The dam's wide open — anyone can wander in.",
+    "description": "Auth is disabled, so every visitor on the network is an admin who can run commands and rewrite projects. Turn on authentication in Settings to bootstrap a first admin.",
+    "secureIt": "Secure it",
+    "dismiss": "Hide for now"
+  },
+  "announcements": {
+    "dismiss": "Dismiss"
+  },
+  "scrollToTop": "Scroll to top",
+  "breadcrumb": "Breadcrumb"
+}

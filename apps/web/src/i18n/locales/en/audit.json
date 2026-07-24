@@ -1,0 +1,40 @@
+{
+  "title": "Audit log",
+  "admin": "Admin",
+  "subtitle": "Every action taken on this server — who did what, to what, and when. Secret values are never recorded.",
+  "exportCsv": "Export CSV",
+  "emptyTitle": "No activity yet",
+  "loading": "Loading the audit log…",
+  "unauthorized": "Sign in to view the audit log.",
+  "forbidden": "You do not have permission to view the audit log.",
+  "loadError": "Could not load the audit log.",
+  "empty": "Actions across this instance — sign-ins, project and settings changes, runs — show up here as they happen.",
+  "server": "Server",
+  "allUsers": "All users",
+  "allActions": "All actions",
+  "filterSearch": "Filter by actor, target or action…",
+  "filterLog": "Filter audit log",
+  "filterAction": "Filter by action",
+  "filterActor": "Filter by actor",
+  "categoriesLabel": "Audit categories",
+  "eventsLabel": "Audit events",
+  "noMatch": "No entries match these filters.",
+  "countAll_one": "{{count}} event",
+  "countAll_other": "{{count}} events",
+  "countFiltered_one": "{{count}} of {{total}} event",
+  "countFiltered_other": "{{count}} of {{total}} events",
+  "eventLabel": "{{category}} event",
+  "dates": {
+    "today": "Today · {{date}}",
+    "yesterday": "Yesterday · {{date}}"
+  },
+  "categories": {
+    "all": "All",
+    "runs": "Runs",
+    "credentials": "Credentials",
+    "auth": "Auth",
+    "workers": "Workers",
+    "projects": "Projects",
+    "system": "System"
+  }
+}

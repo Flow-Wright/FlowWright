@@ -1,0 +1,40 @@
+{
+  "title": "Registro de auditoría",
+  "admin": "Administración",
+  "subtitle": "Todas las acciones realizadas en este servidor: quién hizo qué, sobre qué elemento y cuándo. Los valores secretos nunca se registran.",
+  "exportCsv": "Exportar CSV",
+  "emptyTitle": "Todavía no hay actividad",
+  "loading": "Cargando el registro de auditoría…",
+  "unauthorized": "Inicia sesión para ver el registro de auditoría.",
+  "forbidden": "No tienes permiso para ver el registro de auditoría.",
+  "loadError": "No se ha podido cargar el registro de auditoría.",
+  "empty": "Las acciones de esta instancia —inicios de sesión, cambios en proyectos y ajustes, ejecuciones— aparecerán aquí a medida que se produzcan.",
+  "server": "Servidor",
+  "allUsers": "Todos los usuarios",
+  "allActions": "Todas las acciones",
+  "filterSearch": "Filtrar por actor, destino o acción…",
+  "filterLog": "Filtrar el registro de auditoría",
+  "filterAction": "Filtrar por acción",
+  "filterActor": "Filtrar por actor",
+  "categoriesLabel": "Categorías de auditoría",
+  "eventsLabel": "Eventos de auditoría",
+  "noMatch": "Ninguna entrada coincide con estos filtros.",
+  "countAll_one": "{{count}} evento",
+  "countAll_other": "{{count}} eventos",
+  "countFiltered_one": "{{count}} de {{total}} evento",
+  "countFiltered_other": "{{count}} de {{total}} eventos",
+  "eventLabel": "Evento de {{category}}",
+  "dates": {
+    "today": "Hoy · {{date}}",
+    "yesterday": "Ayer · {{date}}"
+  },
+  "categories": {
+    "all": "Todas",
+    "runs": "Ejecuciones",
+    "credentials": "Credenciales",
+    "auth": "Autenticación",
+    "workers": "Agentes",
+    "projects": "Proyectos",
+    "system": "Sistema"
+  }
+}

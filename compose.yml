@@ -1,0 +1,47 @@
+# Self-host the FlowWright team server, optionally scaled across worker processes.
+#
+#   docker compose up -d                       # server + 1 worker
+#   docker compose up -d --scale worker=4       # server + 4 workers
+#
+# The server runs enqueue-only (FW_WORKERS=0); execution is delegated to the
+# `worker` service, which shares the same `data` volume (and SQLite queue).
+# Auth is secure by default (required): the server bootstraps a first admin and
+# logs a one-time temporary password. Add more users / API tokens through the
+# web UI, the admin API, or declaratively via `resources.users` in the config
+# file (there is no CLI user command). Set FW_AUTH=disabled to keep all callers
+# as implicit admins. State persists in the `data` volume.
+services:
+  flowwright:
+    build: .
+    image: flowwright
+    ports:
+      - "4317:4317"
+    volumes:
+      - data:/data
+    environment:
+      # Uncomment to run open (insecure) or enable webhooks:
+      # FW_AUTH: "disabled"
+      # FW_WEBHOOK_SECRET: "change-me"
+      # Secrets are encrypted with this key (32 bytes, 64-hex or base64). If
+      # unset, a key is generated into the data volume — set it explicitly (e.g.
+      # from a secret manager) so server and workers share it and it's not on the
+      # volume. The worker service must use the SAME value.
+      # FW_SECRET_KEY: "change-me-64-hex"
+      FW_WORKERS: "0"
+    command: ["/app/apps/server/dist/main.js"]
+    restart: unless-stopped
+
+  # Execution workers — claim queued runs from the shared store. Scale freely.
+  worker:
+    image: flowwright
+    depends_on:
+      - flowwright
+    volumes:
+      - data:/data
+    environment:
+      FW_CONCURRENCY: "2"
+    command: ["/app/apps/worker/dist/main.js"]
+    restart: unless-stopped
+
+volumes:
+  data:

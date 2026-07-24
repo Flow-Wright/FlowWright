@@ -1,0 +1,117 @@
+{
+  "unknown": "{{message}}",
+  "http": {
+    "unauthorized": "Unauthorized. Sign in again.",
+    "forbidden": "Forbidden. The current token does not have permission.",
+    "notFound": "Not found.",
+    "failedWithStatus": "Request failed ({{status}})",
+    "failed": "Request failed."
+  },
+  "auth": {
+    "invalidCredentials": "Invalid username or password.",
+    "loginRequired": "Sign in to continue.",
+    "mfaInvalid": "That code isn't valid.",
+    "mfaStepUpRequired": "Please verify your identity to continue.",
+    "mfaEnrollmentRequired": "Set up two-factor authentication to continue.",
+    "mfaSessionRequired": "This action requires a browser sign-in.",
+    "mfaReauthFailed": "Verification failed. Check your password and code.",
+    "mfaRequiredByPolicy": "Your administrator requires MFA for this account.",
+    "mfaAlreadyEnabled": "Two-factor authentication is already enabled.",
+    "mfaNoPending": "Start enrollment again — the setup expired.",
+    "mfaNotEnabled": "Two-factor authentication isn't enabled.",
+    "mfaUnavailable": "Two-factor authentication is unavailable on this server.",
+    "mfaNoSelfReset": "You can't reset your own MFA.",
+    "adminOnly": "Administrator access is required."
+  },
+  "profile": {
+    "nameTaken": "That name is already taken.",
+    "emailTaken": "That email is already in use."
+  },
+  "config": {
+    "invalidLocale": "The selected language is not supported."
+  },
+  "notifications": {
+    "emailDisabled": "Email delivery is not configured on this server.",
+    "noEmail": "Add an email address to your profile first.",
+    "alreadyVerified": "Your email is already verified.",
+    "badCode": "That code is not valid.",
+    "tooManyAttempts": "Too many attempts. Request a new code.",
+    "testFailed": "No se pudo enviar la notificación de prueba. Comprueba la URL del webhook.",
+    "channelsDisabled": "El envío de webhooks no está disponible en este servidor."
+  },
+  "users": {
+    "notFound": "User not found.",
+    "cannotChangeOwnRole": "You cannot change your own role.",
+    "cannotDemoteLastAdmin": "You cannot demote the last administrator.",
+    "cannotDeleteOwnAccount": "You cannot delete your own account.",
+    "cannotDeleteLastAdmin": "You cannot delete the last administrator."
+  },
+  "workspaces": {
+    "notFound": "Workspace not found.",
+    "instanceAdminRequired": "An instance administrator is required.",
+    "slugTaken": "The workspace slug “{{slug}}” is already taken.",
+    "memberNotFound": "Workspace member not found.",
+    "cannotChangeOwnRole": "You cannot change your own workspace role.",
+    "cannotDemoteLastAdmin": "You cannot demote the last workspace administrator.",
+    "cannotRemoveSelf": "You cannot remove yourself from a workspace.",
+    "cannotRemoveLastAdmin": "You cannot remove the last workspace administrator."
+  },
+  "workerIdentities": {
+    "alreadyExists": "Worker identity “{{name}}” already exists.",
+    "notFound": "Worker identity not found."
+  },
+  "runs": {
+    "notFound": "Run not found.",
+    "comparisonNotFound": "Comparison run not found.",
+    "noProjectForBaseline": "This run has no project from which to select a baseline.",
+    "noSuccessfulBaseline": "No earlier successful run is available for comparison.",
+    "comparisonScopeMismatch": "The comparison run must belong to the same project and workspace.",
+    "onlyProjectRunsRetry": "Only project runs can be retried.",
+    "projectDeleted": "The project no longer exists.",
+    "noStoredPlan": "No stored plan is available to replay. Project runs must be retried instead.",
+    "policyViolation": "The run violates an execution policy.",
+    "invalidPlan": "The execution plan is invalid."
+  },
+  "projects": {
+    "notFound": "Project not found.",
+    "duplicateName": "A project with this name already exists in this workspace."
+  },
+  "workers": {
+    "notFound": "Worker not found."
+  },
+  "credentials": {
+    "notConfigured": "Credentials are not configured. Set FW_SECRET_KEY first.",
+    "alreadyExists": "Credential “{{name}}” already exists in this scope.",
+    "notFound": "Credential not found.",
+    "typeMismatch": "The credential type cannot be changed. The stored type is “{{type}}”."
+  },
+  "repositoryLinks": {
+    "notFound": "Repository link not found.",
+    "installationNotFound": "Installation not found in this workspace.",
+    "repositoryNotVisible": "The repository is not visible through this installation.",
+    "linkedToAnotherProject": "The repository is already linked to another project.",
+    "projectAlreadyLinked": "The project is already linked to a repository.",
+    "alreadyLinkedInWorkspace": "The repository is already linked in this workspace.",
+    "providerUnavailable": "The source-control provider is unavailable."
+  },
+  "deliveries": {
+    "notFound": "Delivery not found.",
+    "onlyFailedRetry": "Only failed deliveries can be retried.",
+    "noStoredEvent": "The delivery has no stored event to replay."
+  },
+  "installations": {
+    "notFound": "Installation not found.",
+    "unknownProvider": "Unknown source-control provider: {{provider}}.",
+    "alreadyConnectedToWorkspace": "The installation is already connected to this workspace.",
+    "alreadyConnected": "The installation is already connected.",
+    "providerUnavailable": "The source-control provider is unavailable.",
+    "secretKeyRequired": "The installation flow requires a configured secret key.",
+    "noRedirectInstall": "{{provider}} has no redirect installation flow. Use the direct installation route.",
+    "invalidState": "The installation state is invalid or expired.",
+    "stateProviderMismatch": "The installation state does not match the provider.",
+    "stateAlreadyUsed": "The installation state has already been used."
+  },
+  "providerConfig": {
+    "secretKeyRequired": "Provider secrets cannot be stored until FW_SECRET_KEY is configured."
+  }
+}

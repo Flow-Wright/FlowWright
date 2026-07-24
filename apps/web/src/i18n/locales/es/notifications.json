@@ -1,0 +1,172 @@
+{
+  "bell": {
+    "empty": "Estás al día.",
+    "label": "Notificaciones",
+    "labelUnread_one": "Notificaciones, {{count}} sin leer",
+    "labelUnread_other": "Notificaciones, {{count}} sin leer",
+    "loading": "Cargando…",
+    "markAllRead": "Marcar todo como leído",
+    "title": "Notificaciones",
+    "viewAll": "Ver todas las notificaciones"
+  },
+  "categories": {
+    "membership": "Membresía",
+    "operational": "Operativo",
+    "run": "Ejecuciones",
+    "security": "Seguridad"
+  },
+  "channels": {
+    "add": "Añadir canal",
+    "addTitle": "Añadir canal de notificaciones",
+    "allEvents": "Todos los eventos",
+    "delete": "Eliminar",
+    "deleteBody": "Las notificaciones dejarán de entregarse a este canal.",
+    "deleteTitle": "¿Eliminar el canal \"{{name}}\"?",
+    "disabled": "Desactivado",
+    "edit": "Editar",
+    "editTitle": "Editar canal de notificaciones",
+    "emptyDescription": "Envía eventos del espacio de trabajo a Slack, Teams o un webhook genérico.",
+    "emptyTitle": "Sin canales de notificaciones",
+    "enabled": "Activado",
+    "eventTypes": {
+      "run.failed": "Ejecución fallida",
+      "run.succeeded": "Ejecución exitosa",
+      "workspace.member.added": "Miembro añadido",
+      "workspace.member.role_changed": "Rol de miembro cambiado"
+    },
+    "events": "Eventos",
+    "eventsHint": "Déjalo vacío para entregar todos los eventos.",
+    "format": "Formato",
+    "formats": {
+      "generic": "Webhook genérico",
+      "slack": "Slack",
+      "teams": "Microsoft Teams"
+    },
+    "help": "Entrega las notificaciones del espacio de trabajo a webhooks salientes. La URL del webhook es de solo escritura y no se vuelve a mostrar.",
+    "lastDelivery": "Entregado {{when}}",
+    "lastError": "Falló: {{error}}",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej. #build-alerts",
+    "neverDelivered": "Sin entregas todavía",
+    "save": "Guardar",
+    "test": "Probar",
+    "title": "Canales de notificaciones",
+    "url": "URL del webhook",
+    "urlHint": "Un endpoint http(s) que recibe el payload JSON.",
+    "urlKeepHint": "Déjalo en blanco para conservar la URL actual.",
+    "urlPlaceholder": "https://hooks.example.com/…"
+  },
+  "defaults": {
+    "help": "Configuración predeterminada de notificaciones para todos los miembros de este espacio de trabajo. Los miembros pueden modificarla en su perfil.",
+    "title": "Notificaciones predeterminadas"
+  },
+  "digest": {
+    "help": "Cuándo se envía tu correo de resumen diario.",
+    "hour": "Hora de envío",
+    "savedToast": "Horario del resumen guardado.",
+    "timezone": "Zona horaria",
+    "title": "Horario del resumen"
+  },
+  "email": {
+    "channelDisabledHint": "El envío de correo no está configurado en este servidor.",
+    "codeLabel": "Código de verificación",
+    "column": "Correo",
+    "confirm": "Confirmar",
+    "inAppColumn": "En la app",
+    "modalBody": "Enviamos un código de 6 dígitos a {{email}}. Introdúcelo abajo para activar las notificaciones por correo.",
+    "modalTitle": "Verifica tu correo",
+    "modeFor": "Notificaciones por correo para {{category}}",
+    "unverifiedHint": "Verifica tu dirección de correo para recibir notificaciones por correo.",
+    "verifiedBadge": "Verificado",
+    "verifiedToast": "Correo verificado.",
+    "verify": "Verificar correo"
+  },
+  "inbox": {
+    "allCategories": "todas las categorías",
+    "archive": "Archivar",
+    "category": "Categoría",
+    "categoryFilter": "Filtrar por categoría",
+    "emptyDescription": "Las notificaciones sobre tus ejecuciones, proyectos y cuenta aparecerán aquí.",
+    "emptyTitle": "Sin notificaciones",
+    "loadMore": "Cargar más",
+    "markRead": "Marcar como leída",
+    "markUnread": "Marcar como no leída",
+    "notification": "Notificación",
+    "shown_one": "{{count}} notificación mostrada",
+    "shown_other": "{{count}} notificaciones mostradas",
+    "subtitle": "Notificaciones sobre tus ejecuciones, proyectos y cuenta.",
+    "title": "Notificaciones",
+    "unreadOnly": "Solo no leídas",
+    "when": "Cuándo"
+  },
+  "modes": {
+    "default": "Predeterminado",
+    "digest": "Resumen diario",
+    "disabled": "Desactivado",
+    "enabled": "Activado",
+    "immediate": "Inmediato",
+    "off": "Desactivado"
+  },
+  "preferences": {
+    "help": "Elige qué notificaciones dentro de la aplicación recibes.",
+    "modeFor": "Notificaciones en la aplicación para {{category}}",
+    "title": "Notificaciones"
+  },
+  "run": {
+    "failed": {
+      "body": "El pipeline {{pipeline}} falló.",
+      "title": "Ejecución fallida"
+    },
+    "recovered": {
+      "body": "El pipeline {{pipeline}} vuelve a pasar.",
+      "title": "Ejecución recuperada"
+    },
+    "succeeded": {
+      "body": "El pipeline {{pipeline}} finalizó correctamente.",
+      "title": "Ejecución correcta"
+    }
+  },
+  "worker": {
+    "heartbeat_lost": {
+      "body": "El worker {{host}} dejó de enviar latidos y puede estar desconectado.",
+      "title": "Latido del worker perdido"
+    }
+  },
+  "security": {
+    "email_changed": {
+      "body": "La dirección de correo de tu cuenta fue cambiada.",
+      "title": "Correo cambiado"
+    },
+    "password_changed": {
+      "body": "La contraseña de tu cuenta fue cambiada.",
+      "title": "Contraseña cambiada"
+    },
+    "token_created": {
+      "body": "Se generó un nuevo token de API para tu cuenta.",
+      "title": "Token de API creado"
+    }
+  },
+  "subscriptions": {
+    "empty": "No estás observando ningún proyecto ni ejecución.",
+    "project": "Proyecto",
+    "remove": "Quitar",
+    "run": "Ejecución",
+    "title": "Recursos observados"
+  },
+  "watch": {
+    "watch": "Observar",
+    "watching": "Observando ✓"
+  },
+  "workspace": {
+    "member": {
+      "added": {
+        "body": "{{userName}} fue añadido al espacio de trabajo.",
+        "title": "Miembro añadido"
+      },
+      "role_changed": {
+        "body": "El rol de {{userName}} cambió a {{role}}.",
+        "title": "Rol de miembro cambiado"
+      }
+    }
+  }
+}

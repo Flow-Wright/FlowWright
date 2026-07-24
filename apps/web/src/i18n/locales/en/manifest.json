@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "name": "English",
+  "nativeName": "English",
+  "direction": "ltr",
+  "maintainers": [
+    "flowwright-maintainers"
+  ],
+  "status": "stable",
+  "fallback": "en"
+}

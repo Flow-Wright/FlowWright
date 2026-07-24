@@ -1,0 +1,58 @@
+{
+  "mascotAlt": "Mascota castor de FlowWright",
+  "progress": "Primeros pasos · Paso {{step}} de {{total}} · opcional",
+  "stepperLabel": "Progreso de la configuración",
+  "back": "Atrás",
+  "skipAll": "Omitir configuración",
+  "notNow": "Ahora no",
+  "continue": "Continuar",
+  "baseUrl": {
+    "title": "URL base pública",
+    "desc": "La dirección por la que se accede a esta instancia. Los callbacks de proveedores, los webhooks y los enlaces externos a ejecuciones se construyen a partir de ella, por eso va primero.",
+    "label": "URL base pública",
+    "help": "Hemos sugerido tu dirección actual. Confírmala o edítala; déjala en blanco para configurarla más tarde.",
+    "save": "Guardar y continuar",
+    "saving": "Guardando…",
+    "saveError": "No se ha podido guardar la URL base pública. Puedes configurarla más tarde en los ajustes del servidor."
+  },
+  "provider": {
+    "title": "Conectar control de código",
+    "desc": "Vincula una GitHub App o una app OAuth de GitLab para lanzar ejecuciones con cada push e informar del estado. Opcional: también puedes usar una URL Git manual.",
+    "needsBaseUrl": "Configura primero una URL base pública para poder generar las URLs de callback y webhook. Puedes conectar ahora y terminar más tarde.",
+    "connected": "Hay un proveedor de control de código configurado.",
+    "connect": "Conectar un proveedor",
+    "later": "Configurar más tarde",
+    "manual": "Usar una URL Git manual"
+  },
+  "execution": {
+    "title": "Capacidad de ejecución",
+    "descReady": "Hay algo disponible para ejecutar tus canalizaciones.",
+    "descNone": "Todavía no hay nada que pueda ejecutar canalizaciones. Habilita el grupo de workers en proceso o conecta un worker externo.",
+    "internal": "Workers en proceso habilitados ({{count}} espacios).",
+    "external": "{{count}} worker(s) externo(s) en línea.",
+    "none": "No se ha detectado capacidad de ejecución.",
+    "ready": "Todo listo para ejecutar canalizaciones.",
+    "configureWorkers": "Gestionar workers",
+    "enableInternal": "Habilitar workers en proceso",
+    "skipAnyway": "Omitir por ahora"
+  },
+  "recommendations": {
+    "title": "Antes de producción",
+    "desc": "Opcional pero recomendado para un despliegue real. Cada uno abre sus ajustes; nada de esto es necesario para continuar.",
+    "done": "Configurado",
+    "secretKey": "Configurar FW_SECRET_KEY",
+    "secretKeyDesc": "Una clave secreta estable para que las sesiones y los valores cifrados sobrevivan a los reinicios.",
+    "mfa": "Habilitar autenticación multifactor",
+    "mfaDesc": "Añade un segundo factor al inicio de sesión de administración.",
+    "retention": "Revisar retención y almacenamiento",
+    "retentionDesc": "Decide cuánto tiempo se conservan las ejecuciones, los registros y los artefactos.",
+    "invite": "Invitar a tu equipo",
+    "inviteDesc": "Añade usuarios para que otros puedan crear y ejecutar proyectos."
+  },
+  "finish": {
+    "title": "Configuración completada",
+    "desc": "Crea tu primer proyecto o entra en tu espacio de trabajo y explóralo.",
+    "createProject": "Crear tu primer proyecto",
+    "goToWorkspace": "Ir al espacio de trabajo"
+  }
+}

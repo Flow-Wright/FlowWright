@@ -1,0 +1,61 @@
+{
+  "name": "@flowwright/provider-github",
+  "version": "0.1.0",
+  "description": "FlowWright GitHub App source-control provider adapter — install, repository discovery, and short-lived checkout credentials via Octokit.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flowwright/control-plane": "workspace:*",
+    "@octokit/app": "^16.1.2",
+    "@octokit/core": "^7.0.6",
+    "@octokit/request": "^10.0.11"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flow-Wright/FlowWright.git",
+    "directory": "packages/provider-github"
+  },
+  "homepage": "https://github.com/Flow-Wright/FlowWright#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "author": "FlowWright",
+  "keywords": [
+    "flowwright",
+    "ci",
+    "cd",
+    "pipeline",
+    "automation",
+    "typescript",
+    "github",
+    "scm",
+    "source-control"
+  ]
+}

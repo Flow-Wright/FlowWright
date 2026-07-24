@@ -1,0 +1,33 @@
+{
+  "name": "@flowwright/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "End-to-end tests that drive the built `flow` binary.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "nx": {
+    "targets": {
+      "test": {
+        "cache": false,
+        "dependsOn": [
+          {
+            "projects": "@flowwright/cli",
+            "target": "build"
+          }
+        ]
+      }
+    }
+  },
+  "dependencies": {
+    "@flowwright/cli": "workspace:*",
+    "@flowwright/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}

@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm version comes from the "packageManager" field in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Build just enough for `flow` to launch and load pipeline.ts (which imports
+      # @flowwright/core + @flowwright/plugin-std). The pipeline's own Build stage
+      # then builds the rest of the workspace.
+      - name: Build the flow launcher
+        run: pnpm --filter @flowwright/cli... --filter @flowwright/plugin-std... build
+
+      # Dogfood: FlowWright runs its entire verify gate as one pipeline.ts DAG
+      # (Build → Typecheck ‖ Test ‖ i18n → Smoke, plus GraphCheck). `explain`
+      # prints the plan; the GitHub Actions reporter (log groups + annotations +
+      # job summary) is auto-detected from GITHUB_ACTIONS.
+      - name: flow explain (show the plan)
+        run: node apps/cli/dist/cli.js explain
+
+      - name: flow run (dogfood)
+        run: node apps/cli/dist/cli.js run --junit junit.xml -j 4 --no-history
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit
+          path: junit.xml
+          if-no-files-found: ignore
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @flowwright/web exec playwright install --with-deps chromium firefox webkit
+
+      - name: Web localization browser tests
+        run: pnpm test:e2e:web
+
+  docker:
+    name: Docker build + start smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Validates the manifest/install/build layer (the image failed to build
+      # after the CLI lost its server command and packages were renamed).
+      - name: build image
+        run: docker build -t flowwright .
+
+      - name: validate compose file
+        run: docker compose config -q
+
+      # Start the container and hit the public /api/health (no auth needed).
+      # Exercises the server entrypoint — the same binary path compose runs.
+      - name: start server + health check
+        run: |
+          docker run -d --name fw -p 4317:4317 flowwright
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:4317/api/health >/dev/null; then
+              echo "healthy"; exit 0
+            fi
+            sleep 2
+          done
+          echo "server did not become healthy"; docker logs fw; exit 1
+
+      - name: cleanup
+        if: always()
+        run: docker rm -f fw || true
+
+  k8s-e2e:
+    name: Kubernetes executor e2e (kind)
+    runs-on: ubuntu-latest
+    env:
+      # Suppress vitest 4's per-package "## Vitest Test Report" job-summary spam.
+      # Failure annotations still print to the log independently.
+      GITHUB_STEP_SUMMARY: ""
+    steps:
+      - uses: actions/checkout@v7
+
+      # pnpm version comes from the "packageManager" field in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # A throwaway kind cluster; its kubeconfig context becomes the default,
+      # which is exactly how the live e2e resolves the cluster (namespace "default").
+      - uses: helm/kind-action@v1
+
+      - name: build executor-k8s dependency chain
+        run: pnpm --filter @flowwright/executor-k8s... build
+
+      # PVC mode: kind's default local-path storage class (RWO) — the e2e uses
+      # no storageClass, which maps to ReadWriteOnce.
+      - name: live e2e (pvc workspace)
+        run: FW_K8S_TEST=1 pnpm --filter @flowwright/executor-k8s test
+
+      - name: live e2e (emptyDir workspace)
+        run: FW_K8S_TEST=1 FW_K8S_TEST_WORKSPACE=emptyDir pnpm --filter @flowwright/executor-k8s test
+
+  nx-verify:
+    name: Nx verify
+    runs-on: ubuntu-latest
+    env:
+      # Suppress vitest 4's per-package "## Vitest Test Report" job-summary spam.
+      # Failure annotations still print to the log independently.
+      GITHUB_STEP_SUMMARY: ""
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # pnpm version comes from the "packageManager" field in package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: restore Nx cache
+        uses: actions/cache@v6
+        with:
+          path: .nx/cache
+          key: ${{ runner.os }}-nx-${{ hashFiles('pnpm-lock.yaml', 'nx.json', 'package.json', 'apps/**/package.json', 'packages/**/package.json', 'plugins/**/package.json', 'e2e/package.json') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-nx-${{ hashFiles('pnpm-lock.yaml', 'nx.json', 'package.json', 'apps/**/package.json', 'packages/**/package.json', 'plugins/**/package.json', 'e2e/package.json') }}-
+            ${{ runner.os }}-nx-
+
+      - name: reset Nx workspace metadata
+        run: pnpm nx reset
+
+      # graph:check + the full verify gate now run inside the dogfood `ci` job's
+      # pipeline.ts (both push and PR), so this job only adds the fast affected gate.
+      # PRs still get the fast affected gate.
+      - name: nx affected
+        if: github.event_name == 'pull_request'
+        run: pnpm affected:verify --base=${{ github.event.pull_request.base.sha }} --head=HEAD

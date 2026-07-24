@@ -1,0 +1,61 @@
+{
+  "name": "@flowwright/store-s3",
+  "version": "0.1.0",
+  "description": "FlowWright S3-compatible object storage backend — ArtifactStore for shared/remote artifacts.",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1085.0",
+    "@flowwright/runtime": "workspace:*",
+    "@smithy/node-http-handler": "^4.9.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "testcontainers": "^12.0.4",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flow-Wright/FlowWright.git",
+    "directory": "packages/store-s3"
+  },
+  "homepage": "https://github.com/Flow-Wright/FlowWright#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "author": "FlowWright",
+  "keywords": [
+    "flowwright",
+    "ci",
+    "cd",
+    "pipeline",
+    "automation",
+    "typescript",
+    "s3",
+    "artifacts",
+    "storage"
+  ]
+}

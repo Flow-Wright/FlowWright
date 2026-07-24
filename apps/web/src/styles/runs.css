@@ -1,0 +1,63 @@
+/* === Run detail ================= */
+.rd-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 12px; }
+.rd-title { font: 600 25px/1 var(--sg-display); letter-spacing: -.02em; color: var(--sg-bright); margin: 0; }
+.rd-head-sp { flex: 1; }
+.rd-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 500 12.5px/1.6 var(--sg-mono); color: var(--dim); margin-bottom: 20px; }
+.rd-meta i { color: var(--sg-strong); font-style: normal; }
+.rd-meta-strong { color: var(--text); }
+.rd-meta .worker, .rd-meta .icon-inline { color: var(--dim); }
+/* Hash id: a secondary, copyable affordance next to the "#N" identity. */
+.rd-run-id { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.rd-dl-all { margin-inline-start: var(--sp-2); text-transform: none; letter-spacing: 0; }
+.rd-tail-badge { margin-inline-start: var(--sp-2); }
+.rd-cache { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 7px; background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); font: 500 11.5px/1 var(--sg-mono); }
+.rd-cache .icon-inline { width: 12px; height: 12px; color: var(--warn); }
+
+.rd-cols { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 20px; align-items: start; }
+.rd-main { min-width: 0; }
+@media (max-width: 1100px) { .rd-cols { grid-template-columns: 1fr; } }
+.rd-main .section-title { font: 600 11px/1 var(--sg-mono); letter-spacing: .13em; text-transform: uppercase; color: var(--dim); margin: 24px 0 12px 2px; }
+.rd-main > .section-title:first-child { margin-top: 2px; }
+.rd-main .fcard { border-radius: 13px; padding: 18px 20px; margin-bottom: 4px; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+
+/* Timeline gantt inside the run-detail card. */
+.rd .gantt { gap: 12px; }
+.rd .grow { grid-template-columns: 84px 1fr 58px; gap: 14px; }
+.rd .gname { font: 500 12.5px/1 "Hanken Grotesk Variable", system-ui, sans-serif; color: var(--dim); }
+.rd .gtrack { height: 12px; background: var(--sg-hair); border-radius: 99px; }
+.rd .gbar { height: 12px; border-radius: 99px; }
+.rd .gdur { font: 500 11.5px/1 var(--sg-mono); color: var(--dim); }
+
+.rd-rail { display: flex; flex-direction: column; gap: 18px; }
+.rd-sum { background: var(--sg-panel); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+:root[data-theme="light"] .rd-main .fcard,
+:root[data-theme="light"] .rd-sum,
+:root[data-theme="light"] .log { box-shadow: 0 6px 20px rgba(20, 40, 55, .10); }
+.rd-sum-head { padding: 13px 16px; border-bottom: 1px solid var(--sg-hair); font: 600 10.5px/1 var(--sg-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.rd-sum-body { padding: 4px 16px 12px; }
+.rd-sum-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--sg-hair); }
+.rd-sum-row:last-child { border-bottom: none; }
+.rd-sum-row > span:first-child { font: 500 12.5px/1 "Hanken Grotesk Variable", system-ui, sans-serif; color: var(--dim); }
+.rd-sum-mono { font: 500 12.5px/1 var(--sg-mono); color: var(--text); }
+.rd-sum-commit-msg { display: block; margin-top: 4px; font: 500 12px/1.4 "Hanken Grotesk Variable", system-ui, sans-serif; color: var(--dim); text-align: right; white-space: normal; }
+
+/* === Workspace runs index — now composed from PageHeader/FilterBar/DataTable.
+   Only the DataTable card padding + pager remain feature-specific. */
+.wrun .dt th:first-child, .wrun .dt td:first-child { padding-inline-start: 18px; }
+.wrun .dt th:last-child, .wrun .dt td:last-child { padding-inline-end: 18px; }
+.wrun-pager { display: flex; gap: 8px; margin-top: 16px; }
+@media (max-width: 640px) { .wrun .dt td:first-child { padding-inline-start: 0; } }
+
+/* === Signal run console / stages ========================================== */
+.run-stages { border: 1px solid var(--border); border-radius: 9px; background: var(--sg-panel); overflow: hidden; }
+.run-stage-row { display: flex; align-items: center; gap: 10px; padding: 9px 15px; border-top: 1px solid var(--sg-hair); font-size: 12.5px; }
+.run-stage-row:first-child { border-top: none; }
+.run-stage-row.running { background: rgba(45,212,191,.05); }
+.run-stage-row.running .run-stage-name { color: var(--sg-bright); font-weight: 500; }
+.run-stage-row.pending { opacity: .6; }
+.run-stage-name { flex: 1; min-width: 0; color: var(--text); }
+.run-stage-dur { font-size: 11px; color: var(--dim); }
+
+/* Live indicator next to the run title. */
+.live-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--running); text-transform: none; letter-spacing: 0; }
+/* === Signal run-detail header actions ===================================== */

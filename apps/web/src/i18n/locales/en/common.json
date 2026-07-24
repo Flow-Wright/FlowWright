@@ -1,0 +1,82 @@
+{
+  "language": {
+    "label": "Language",
+    "browserDefault": "Use browser default",
+    "deviceHint": "Saved on this device.",
+    "accountHint": "Saved to your account.",
+    "beta": "Preview"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyError": "Could not copy to the clipboard.",
+    "confirm": "Confirm",
+    "dismiss": "Dismiss",
+    "delete": "Delete",
+    "signOut": "Sign out",
+    "reloadView": "Reload view",
+    "backToDashboard": "Back to dashboard",
+    "clear": "Clear",
+    "apply": "Apply",
+    "reset": "Reset",
+    "done": "Done"
+  },
+  "search": {
+    "label": "Search"
+  },
+  "loader": {
+    "preparing": "Preparing your workspace",
+    "messages": [
+      "Connecting to your instance…",
+      "Loading your workspace…",
+      "Syncing recent runs…",
+      "Almost there…"
+    ]
+  },
+  "status": {
+    "loading": "Loading…",
+    "notFound": "Not found.",
+    "unauthorized": "Sign in to continue.",
+    "forbidden": "You do not have permission to view this.",
+    "requestFailed": "Could not load.",
+    "empty": "Nothing here yet.",
+    "noMatch": "Nothing matches these filters."
+  },
+  "navigation": {
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "administration": "Administration",
+    "profile": "Profile",
+    "switchTheme": "Switch theme",
+    "section": "Section"
+  },
+  "accessibility": {
+    "actions": "Actions",
+    "dismissNotification": "Dismiss notification",
+    "filterOptions": "Filter options",
+    "clearFilter": "Clear filter",
+    "removeOption": "Remove {{label}}",
+    "showValue": "Show {{label}}",
+    "hideValue": "Hide {{label}}"
+  },
+  "select": {
+    "search": "Search {{label}}…",
+    "options": "options",
+    "noMatches": "No matches",
+    "noMatchesFor": "No matches for “{{query}}”",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected"
+  },
+  "confirm": {
+    "typeToConfirm": "Type {{value}} to confirm"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "description": "The view crashed while rendering. Your work is safe — you can head back and keep using the app.",
+    "detail": "Error detail"
+  }
+}

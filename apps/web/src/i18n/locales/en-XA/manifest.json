@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "locale": "en-XA",
+  "name": "Expanded English",
+  "nativeName": "Ēñɠļīşħ (XA)",
+  "direction": "ltr",
+  "maintainers": [],
+  "status": "test",
+  "fallback": "en"
+}

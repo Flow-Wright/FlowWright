@@ -1,0 +1,111 @@
+{
+  "title": "Panel",
+  "loading": "Cargando el panel…",
+  "loadError": "No se ha podido cargar el panel.",
+  "filters": {
+    "project": "proyecto",
+    "branch": "rama",
+    "status": "estado",
+    "projectLabel": "Filtrar por proyecto",
+    "branchLabel": "Filtrar por rama",
+    "statusLabel": "Filtrar por estado",
+    "allProjects": "todos los proyectos",
+    "allBranches": "todas las ramas",
+    "anyStatus": "cualquier estado"
+  },
+  "statuses": {
+    "running": "en ejecución",
+    "queued": "en cola",
+    "success": "correcta",
+    "failed": "fallida",
+    "cancelled": "cancelada",
+    "skipped": "omitida",
+    "offline": "sin conexión",
+    "idle": "inactivo"
+  },
+  "cancel": {
+    "title": "¿Quieres cancelar esta ejecución?",
+    "body": "La ejecución {{runId}} se detendrá de inmediato. Se conservarán los registros parciales y se liberará el agente.",
+    "confirm": "Cancelar la ejecución",
+    "keep": "Mantenerla en ejecución",
+    "button": "cancelar",
+    "cancelling": "Cancelando la ejecución…"
+  },
+  "triggers": {
+    "schedule": "programada",
+    "github": "github",
+    "cli": "cli",
+    "manual": "manual"
+  },
+  "capacity": {
+    "noWorker_one": "{{count}} ejecución no tiene ningún agente compatible conectado",
+    "noWorker_other": "{{count}} ejecuciones no tienen ningún agente compatible conectado",
+    "incompatible_one": "{{count}} ejecución está bloqueada: los agentes compatibles están desactualizados o usan un protocolo incompatible",
+    "incompatible_other": "{{count}} ejecuciones están bloqueadas: los agentes compatibles están desactualizados o usan un protocolo incompatible",
+    "draining_one": "{{count}} ejecución está bloqueada: todos los agentes compatibles se están vaciando",
+    "draining_other": "{{count}} ejecuciones están bloqueadas: todos los agentes compatibles se están vaciando",
+    "saturated_one": "{{count}} ejecución está esperando: los agentes compatibles están saturados (añade capacidad)",
+    "saturated_other": "{{count}} ejecuciones están esperando: los agentes compatibles están saturados (añade capacidad)",
+    "blockedTitle": "La flota actual no puede reclamar las ejecuciones en cola",
+    "waitingTitle": "La cola está esperando a que haya capacidad disponible en los agentes"
+  },
+  "header": {
+    "filtered_one": "{{filtered}} de {{total}} ejecución",
+    "filtered_other": "{{filtered}} de {{total}} ejecuciones",
+    "window": "todo sobre {{projects}} proyectos · últimos {{count}} d",
+    "run": "EJECUTAR"
+  },
+  "runDialog": {
+    "title": "Iniciar una ejecución",
+    "projectLabel": "Proyecto",
+    "projectPlaceholder": "Elige un proyecto",
+    "hint": "Elige el proyecto que quieres ejecutar. La ejecución usa la rama configurada del proyecto.",
+    "start": "Iniciar la ejecución"
+  },
+  "active": "Activas ahora",
+  "nothingRunning": "No hay ninguna ejecución activa. Inicia la ejecución de un proyecto desde la barra lateral.",
+  "runningMeta": "{{duration}} · en ejecución",
+  "recent": "Ejecuciones recientes",
+  "columns": {
+    "status": "Estado",
+    "run": "Ejecución",
+    "pipeline": "Canalización",
+    "branch": "Rama",
+    "trigger": "Origen",
+    "started": "Inicio",
+    "duration": "Duración",
+    "worker": "Agente"
+  },
+  "noRuns": "Todavía no hay ejecuciones.",
+  "noRunsMatch": "Ninguna ejecución coincide con estos filtros.",
+  "projectHealth": "estado de los proyectos",
+  "noProjects": "Todavía no hay proyectos.",
+  "workers": "agentes",
+  "workersOnline": "{{online}} de {{total}} conectados",
+  "noWorkers": "No hay ningún agente conectado.",
+  "activeRuns_one": "{{count}} ejecución",
+  "activeRuns_other": "{{count}} ejecuciones",
+  "greeting": {
+    "morning": "Buenos días, {{name}}",
+    "afternoon": "Buenas tardes, {{name}}",
+    "evening": "Buenas noches, {{name}}"
+  },
+  "hero": {
+    "throughput": "Volumen",
+    "days": "{{count}} días",
+    "vsPrior": "{{value}} % vs. anterior",
+    "successRate": "Tasa de éxito",
+    "passed_one": "{{count}} correcta",
+    "passed_other": "{{count}} correctas",
+    "failed_one": "{{count}} fallida",
+    "failed_other": "{{count}} fallidas",
+    "pts_one": "{{count}} punto vs. semana pasada",
+    "pts_other": "{{count}} puntos vs. semana pasada",
+    "avgDuration": "Duración media",
+    "p95": "p95 {{value}}",
+    "queueDepth": "Elementos en cola",
+    "queueRunning_one": "/ {{count}} en ejecución",
+    "queueRunning_other": "/ {{count}} en ejecución",
+    "waitingCapacity": "esperando capacidad"
+  }
+}

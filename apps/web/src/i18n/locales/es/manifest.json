@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "locale": "es",
+  "name": "Spanish (Spain)",
+  "nativeName": "Español (España)",
+  "direction": "ltr",
+  "maintainers": ["flowwright-maintainers"],
+  "status": "stable",
+  "fallback": "en"
+}

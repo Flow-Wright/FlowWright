@@ -1,0 +1,54 @@
+{
+  "name": "@flowwright/plugin-cache",
+  "version": "0.1.0",
+  "description": "FlowWright shared library — ergonomic content-keyed cache wrappers (withCache, cachedStage).",
+  "type": "module",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@flowwright/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@flowwright/core": "workspace:*",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Flow-Wright/FlowWright.git",
+    "directory": "plugins/cache"
+  },
+  "homepage": "https://github.com/Flow-Wright/FlowWright#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "FlowWright",
+  "keywords": [
+    "flowwright",
+    "ci",
+    "cd",
+    "pipeline",
+    "automation",
+    "typescript",
+    "plugin",
+    "shared-library",
+    "cache"
+  ]
+}

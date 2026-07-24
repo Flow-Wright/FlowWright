@@ -1,0 +1,111 @@
+{
+  "title": "Dashboard",
+  "loading": "Loading dashboard…",
+  "loadError": "Could not load the dashboard.",
+  "filters": {
+    "project": "project",
+    "branch": "branch",
+    "status": "status",
+    "projectLabel": "Filter by project",
+    "branchLabel": "Filter by branch",
+    "statusLabel": "Filter by status",
+    "allProjects": "all projects",
+    "allBranches": "all branches",
+    "anyStatus": "any status"
+  },
+  "statuses": {
+    "running": "running",
+    "queued": "queued",
+    "success": "success",
+    "failed": "failed",
+    "cancelled": "cancelled",
+    "skipped": "skipped",
+    "offline": "offline",
+    "idle": "idle"
+  },
+  "cancel": {
+    "title": "Cancel this run?",
+    "body": "Run {{runId}} will stop immediately. Partial logs are kept and the worker is released.",
+    "confirm": "Cancel run",
+    "keep": "Keep running",
+    "button": "cancel",
+    "cancelling": "Cancelling run…"
+  },
+  "triggers": {
+    "schedule": "scheduled",
+    "github": "github",
+    "cli": "cli",
+    "manual": "manual"
+  },
+  "capacity": {
+    "noWorker_one": "{{count}} run has no compatible worker online",
+    "noWorker_other": "{{count}} runs have no compatible worker online",
+    "incompatible_one": "{{count}} run is blocked — compatible workers are stale or protocol-incompatible",
+    "incompatible_other": "{{count}} runs are blocked — compatible workers are stale or protocol-incompatible",
+    "draining_one": "{{count}} run is blocked — every compatible worker is draining",
+    "draining_other": "{{count}} runs are blocked — every compatible worker is draining",
+    "saturated_one": "{{count}} run is waiting — compatible workers are saturated (add capacity)",
+    "saturated_other": "{{count}} runs are waiting — compatible workers are saturated (add capacity)",
+    "blockedTitle": "Queued runs cannot be claimed by the current fleet",
+    "waitingTitle": "Queue is waiting on worker capacity"
+  },
+  "header": {
+    "filtered_one": "{{filtered}} of {{total}} run",
+    "filtered_other": "{{filtered}} of {{total}} runs",
+    "window": "everything across {{projects}} projects · last {{count}}d",
+    "run": "RUN"
+  },
+  "runDialog": {
+    "title": "Start a run",
+    "projectLabel": "Project",
+    "projectPlaceholder": "Choose a project",
+    "hint": "Choose a project to start. The run uses the project's configured branch.",
+    "start": "Start run"
+  },
+  "active": "Active now",
+  "nothingRunning": "Nothing running. Trigger a project run from the sidebar.",
+  "runningMeta": "{{duration}} · running",
+  "recent": "Recent runs",
+  "columns": {
+    "status": "Status",
+    "run": "Run",
+    "pipeline": "Pipeline",
+    "branch": "Branch",
+    "trigger": "Trig",
+    "started": "Started",
+    "duration": "Dur",
+    "worker": "Wkr"
+  },
+  "noRuns": "No runs yet.",
+  "noRunsMatch": "No runs match these filters.",
+  "projectHealth": "project health",
+  "noProjects": "No projects yet.",
+  "workers": "workers",
+  "workersOnline": "{{online}} / {{total}} online",
+  "noWorkers": "No workers online.",
+  "activeRuns_one": "{{count}} run",
+  "activeRuns_other": "{{count}} runs",
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "hero": {
+    "throughput": "Throughput",
+    "days": "{{count}} days",
+    "vsPrior": "{{value}}% vs prior",
+    "successRate": "Success rate",
+    "passed_one": "Passed {{count}}",
+    "passed_other": "Passed {{count}}",
+    "failed_one": "Failed {{count}}",
+    "failed_other": "Failed {{count}}",
+    "pts_one": "{{count}} pt vs last week",
+    "pts_other": "{{count}} pts vs last week",
+    "avgDuration": "Avg duration",
+    "p95": "p95 {{value}}",
+    "queueDepth": "Queue depth",
+    "queueRunning_one": "/ {{count}} running",
+    "queueRunning_other": "/ {{count}} running",
+    "waitingCapacity": "waiting on capacity"
+  }
+}

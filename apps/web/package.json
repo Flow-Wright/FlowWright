@@ -1,0 +1,55 @@
+{
+  "name": "@flowwright/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FlowWright control-plane web app — React + Vite UI consuming @flowwright/api-contract.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && node scripts/check-bundle-budget.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "pnpm build && playwright test",
+    "i18n:extract": "i18next-cli extract",
+    "i18n:sync": "i18next-cli sync",
+    "i18n:check": "node scripts/check-i18n.mjs && node scripts/check-hardcoded-strings.mjs",
+    "i18n:report": "i18next-cli status",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@flowwright/api-contract": "workspace:*",
+    "@tanstack/react-query": "^5.101.2",
+    "@tiptap/extension-link": "^3.28.0",
+    "@tiptap/react": "^3.28.0",
+    "@tiptap/starter-kit": "^3.28.0",
+    "dompurify": "^3.4.12",
+    "i18next": "^26.3.6",
+    "i18next-resources-to-backend": "^1.2.1",
+    "lucide-react": "^1.24.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-i18next": "^17.0.9",
+    "react-router-dom": "^7.18.1",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@babel/parser": "^8",
+    "@playwright/test": "^1.61.1",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.3",
+    "happy-dom": "^20.10.6",
+    "i18next-cli": "^1.65.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.1.4",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

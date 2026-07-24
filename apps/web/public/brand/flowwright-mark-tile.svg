@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">FlowWright</title>
+  <rect width="512" height="512" rx="88" fill="#075B92"/>
+  <g transform="translate(55 134) scale(1.82)">
+    <path d="M3 4H36L65 89 95 4H126L149 46 164 45 151 86 114 33 81 130 47 130Z" fill="#FFFFFF"/>
+    <path d="M185 4H217L175 130H141L116 84 103 87 108 69 117 48 153 101Z" fill="#FFFFFF"/>
+  </g>
+</svg>
