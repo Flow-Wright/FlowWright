@@ -2,6 +2,7 @@
 /** `flow` CLI entry point: parse args, dispatch a command, exit with its code. */
 import "./suppress-warnings.js";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { runCommand, explainCommand, validateCommand, initCommand, listCommand, logsCommand, backupCommand, cleanCommand, doctorCommand } from "./commands.js";
@@ -48,7 +49,9 @@ function reexecWithSqlite(): Promise<number> {
   });
 }
 
-const VERSION = "0.0.0";
+// Read from the package's own package.json so `--version` tracks the changeset
+// bump automatically (dist/cli.js → ../package.json is the package root).
+const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
 const HELP = `FlowWright — local-first TypeScript pipelines
 
