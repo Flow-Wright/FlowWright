@@ -15,8 +15,8 @@ import { policyRequiresMfa, resolveMfaState } from "./mfa-policy.js";
 import { encryptSecret } from "./secrets.js";
 import { effectiveMfaPolicy } from "./server-config.js";
 import { toMe, verifyFactor, verifyPassword } from "./session-auth.js";
-import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services.js";
-import { ok, fail } from "./services.js";
+import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 
 const ENROLL_TTL_MS = 10 * 60 * 1000;
 const badReauth: ServiceError = { kind: "unauthorized", message: "verification failed", code: "auth.mfaReauthFailed" };

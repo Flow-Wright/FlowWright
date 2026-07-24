@@ -10,7 +10,7 @@ import {
   listAnnouncements,
   updateAnnouncement,
 } from "../src/announcements.js";
-import type { ServiceContext } from "../src/services.js";
+import type { ServiceContext } from "../src/services/index.js";
 
 let work: string;
 let store: RunStore;

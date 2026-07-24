@@ -13,8 +13,8 @@ import type { SmtpConfigDto } from "@flowwright/api-contract";
 import { parseUpdateSmtpConfigRequest, type UpdateSmtpConfig } from "@flowwright/api-contract";
 import type { SmtpConfigRow } from "@flowwright/runtime";
 import { encryptSecret } from "./secrets.js";
-import { recordAudit, type ServiceContext, type ServiceResult } from "./services.js";
-import { ok, invalid, forbidden } from "./services.js";
+import { recordAudit, type ServiceContext, type ServiceResult } from "./services/index.js";
+import { ok, invalid, forbidden } from "./services/index.js";
 
 const now = (ctx: ServiceContext): number => (ctx.now ?? Date.now)();
 

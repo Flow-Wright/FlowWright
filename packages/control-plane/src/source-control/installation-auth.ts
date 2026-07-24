@@ -18,7 +18,7 @@
  */
 import type { ProviderInstallationRow } from "@flowwright/runtime";
 import { decryptSecret, encryptSecret } from "../secrets.js";
-import type { ServiceContext } from "../services.js";
+import type { ServiceContext } from "../services/index.js";
 import type { InstallationAuth, InstallationCredentials } from "./provider-adapter.js";
 
 /** The minimal context auth resolution needs — so the worker (which has no full

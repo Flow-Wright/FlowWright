@@ -6,7 +6,7 @@
  * reconcilers (`tick`/`start`/`stop`, injectable clock, per-item errors swallowed
  * so one bad repo/sha never stalls the sweep).
  */
-import type { ServiceContext } from "../services.js";
+import type { ServiceContext } from "../services/index.js";
 import { resolveInstallationAuth } from "./installation-auth.js";
 import type { ProviderInstallationRow } from "@flowwright/runtime";
 

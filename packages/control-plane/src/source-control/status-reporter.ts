@@ -11,8 +11,8 @@
  * provider is configured or the provider lacks the `commitStatus` capability.
  */
 import type { RunRow } from "@flowwright/runtime";
-import type { ServiceContext } from "../services.js";
-import { testResults } from "../services.js";
+import type { ServiceContext } from "../services/index.js";
+import { testResults } from "../services/index.js";
 import { resolveInstallationAuth } from "./installation-auth.js";
 import type { CheckAnnotation, CheckOutput, NormalizedRunStatus } from "./provider-adapter.js";
 

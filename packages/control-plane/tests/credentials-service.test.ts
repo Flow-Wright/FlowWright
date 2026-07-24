@@ -13,7 +13,7 @@ import {
   rotateCredential,
   setCredentialWorkerLabels,
   type ServiceContext,
-} from "../src/services.js";
+} from "../src/services/index.js";
 import { decryptSecret, encryptSecret } from "../src/secrets.js";
 import { reencryptAll } from "../src/key-rotation.js";
 

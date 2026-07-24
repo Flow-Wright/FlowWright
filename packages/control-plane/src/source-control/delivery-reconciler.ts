@@ -8,7 +8,7 @@
  *
  * `tick(now)` is injectable so tests drive it with a fixed clock instead of the timer.
  */
-import type { ServiceContext } from "../services.js";
+import type { ServiceContext } from "../services/index.js";
 import { processDelivery, MAX_DELIVERY_ATTEMPTS } from "./webhook-ingest.js";
 
 export interface DeliveryReconcilerOptions {

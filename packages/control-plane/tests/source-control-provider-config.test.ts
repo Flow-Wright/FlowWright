@@ -10,7 +10,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
-import * as svc from "../src/services.js";
+import * as svc from "../src/services/index.js";
 import { SourceControlProviderRegistry, type ProviderAdapterFactories, type ResolvedProviderAppConfig, type SourceControlProvider } from "../src/source-control/provider-adapter.js";
 import { createProviderConfig, deleteProviderConfig, getProviderConfigDto, listProviderConfigDtos, rebuildProviderRegistry, SOURCE_CONTROL_VERSION_META_KEY, testProviderConfig, updateProviderConfig } from "../src/source-control/provider-config.js";
 

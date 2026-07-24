@@ -12,8 +12,8 @@
  */
 import { newSecretToken } from "../ids.js";
 import type { ExternalIdentityDto } from "@flowwright/api-contract";
-import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "../services.js";
-import { ok, fail } from "../services.js";
+import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "../services/index.js";
+import { ok, fail } from "../services/index.js";
 import { signAccountLinkState, verifyAccountLinkState } from "./install-state.js";
 
 const now = (ctx: ServiceContext): number => (ctx.now ?? Date.now)();

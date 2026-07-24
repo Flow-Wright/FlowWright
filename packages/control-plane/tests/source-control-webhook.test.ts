@@ -11,7 +11,7 @@ import { join } from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
 import type { Principal } from "../src/auth.js";
-import * as svc from "../src/services.js";
+import * as svc from "../src/services/index.js";
 import * as ws from "../src/workspaces.js";
 import { userActor } from "../src/workspace-access.js";
 import { SourceControlProviderRegistry, type SourceControlEvent, type VerifiedWebhook } from "../src/source-control/provider-adapter.js";

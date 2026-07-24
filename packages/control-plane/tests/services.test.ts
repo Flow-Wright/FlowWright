@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { buildExecutionPlan, pipeline, stage, sh } from "@flowwright/core";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
 import { createRunQueue } from "../src/queue.js";
-import * as svc from "../src/services.js";
+import * as svc from "../src/services/index.js";
 import type { Principal } from "../src/auth.js";
 
 let dir: string;

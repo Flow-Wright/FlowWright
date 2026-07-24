@@ -7,8 +7,8 @@
 import type { PageDto, RunSummaryDto, SearchResultDto } from "@flowwright/api-contract";
 import type { RunFilters } from "@flowwright/runtime";
 import { authorizeWorkspaceAction, type ResourceActor } from "./workspace-access.js";
-import type { ServiceContext, ServiceError, ServiceResult } from "./services.js";
-import { ok, fail } from "./services.js";
+import type { ServiceContext, ServiceError, ServiceResult } from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 import { encodeCursor, decodeCursor } from "./cursor.js";
 
 

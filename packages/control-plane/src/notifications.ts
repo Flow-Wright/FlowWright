@@ -513,8 +513,8 @@ import {
   parsePutNotificationPreferencesRequest,
 } from "@flowwright/api-contract";
 import type { Principal } from "./auth.js";
-import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services.js";
-import { ok, fail } from "./services.js";
+import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 import { authorizeWorkspaceAction, userActor } from "./workspace-access.js";
 import { encodeCursor, decodeCursor } from "./cursor.js";
 

@@ -9,7 +9,7 @@
  * ever touched — manual links are untouched.
  */
 import type { ProviderInstallationRow } from "@flowwright/runtime";
-import { createProject, recordAudit, type ServiceContext } from "../services.js";
+import { createProject, recordAudit, type ServiceContext } from "../services/index.js";
 import { syncRepositories } from "../provider-installations.js";
 import { resolveInstallationAuth } from "./installation-auth.js";
 import { matchesAny } from "./trigger-policy.js";

@@ -11,7 +11,7 @@
  * (`syncMembers`); a no-op unless the provider advertises `memberDiscovery`.
  */
 import type { ProviderInstallationRow } from "@flowwright/runtime";
-import { recordAudit, type ServiceContext } from "../services.js";
+import { recordAudit, type ServiceContext } from "../services/index.js";
 import { resolveInstallationAuth } from "./installation-auth.js";
 
 const now = (ctx: ServiceContext): number => (ctx.now ?? Date.now)();

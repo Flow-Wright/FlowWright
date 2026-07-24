@@ -8,8 +8,8 @@ import { policyRequiresMfa, resolveMfaState } from "./mfa-policy.js";
 import { effectiveAuthMode, effectiveMfaPolicy, effectiveRegistrationMode } from "./server-config.js";
 import { hashRecoveryCode, normalizeRecoveryCode, verifyTotp } from "./mfa.js";
 import { decryptSecret } from "./secrets.js";
-import { isUniqueViolation, recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services.js";
-import { ok, fail } from "./services.js";
+import { isUniqueViolation, recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 import { emitNotificationEvent } from "./notifications.js";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;

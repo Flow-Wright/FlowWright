@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
 import { authorize, permissionsFor, toPrincipal, type Principal } from "../src/auth.js";
-import * as svc from "../src/services.js";
+import * as svc from "../src/services/index.js";
 import * as ws from "../src/workspaces.js";
 import { authorizeWorkspaceAction, getWorkspaceAccess, userActor } from "../src/workspace-access.js";
 import { createServiceAccount } from "../src/users.js";

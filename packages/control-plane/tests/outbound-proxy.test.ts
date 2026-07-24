@@ -11,7 +11,7 @@ import {
   testOutboundProxyConnection,
   updateOutboundProxyConfig,
 } from "../src/outbound-proxy.js";
-import type { ServiceContext } from "../src/services.js";
+import type { ServiceContext } from "../src/services/index.js";
 import { reconcileOutboundProxy } from "../src/config-reconcile.js";
 import { reencryptAll } from "../src/key-rotation.js";
 

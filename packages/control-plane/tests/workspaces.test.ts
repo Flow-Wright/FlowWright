@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
 import type { Principal } from "../src/auth.js";
-import * as svc from "../src/services.js";
+import * as svc from "../src/services/index.js";
 import * as ws from "../src/workspaces.js";
 import { isWorkspaceArtifactQuotaExceeded } from "../src/projects.js";
 import {

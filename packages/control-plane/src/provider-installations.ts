@@ -20,8 +20,8 @@ import {
   type ServiceContext,
   type ServiceError,
   type ServiceResult,
-} from "./services.js";
-import { ok, fail } from "./services.js";
+} from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 import {
   authorizeInstallationAction,
   authorizeWorkspaceAction,

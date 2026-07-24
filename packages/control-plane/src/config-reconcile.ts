@@ -18,7 +18,7 @@ import type { Logger } from "./logger.js";
 import { hashToken } from "./auth.js";
 import { resolveSecretRef } from "./config-loader.js";
 import { decryptSecret, encryptSecret } from "./secrets.js";
-import { createProject, deleteProject, setProjectArchived, updateProject, type ServiceContext } from "./services.js";
+import { createProject, deleteProject, setProjectArchived, updateProject, type ServiceContext } from "./services/index.js";
 import { createServiceAccount, createUser, deleteUser, setUserRole } from "./users.js";
 import { authorizeProjectAction, authorizeWorkspaceAction, systemActor, type ResourceActor } from "./workspace-access.js";
 

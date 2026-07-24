@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DEFAULT_WORKSPACE_ID, openRunStore, type RunStore } from "@flowwright/runtime";
 import { hashPassword, register } from "../src/session-auth.js";
-import type { ServiceContext } from "../src/services.js";
+import type { ServiceContext } from "../src/services/index.js";
 
 let dir: string;
 let store: RunStore;

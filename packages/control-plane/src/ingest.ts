@@ -20,7 +20,7 @@ import {
 } from "@flowwright/runtime";
 import { parseRunTriggerRequest, parseRunUploadRequest, type RunResultDto, type WebhookAcceptedDto } from "@flowwright/api-contract";
 import { json } from "./dashboard.js";
-import { recordAudit, validatePlan, type ServiceContext, type ServiceError } from "./services.js";
+import { recordAudit, validatePlan, type ServiceContext, type ServiceError } from "./services/index.js";
 import { PolicyError, runProject } from "./projects.js";
 import { isWebhookProvider, normalizeRepo, parseWebhook, verifyWebhook, type WebhookProvider } from "./webhooks.js";
 import { silentLogger, type Logger } from "./logger.js";

@@ -13,7 +13,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { json } from "../dashboard.js";
 import { silentLogger, type Logger } from "../logger.js";
-import type { ServiceContext } from "../services.js";
+import type { ServiceContext } from "../services/index.js";
 import { consumeSourceControlEvent } from "../provider-events.js";
 import { resolveInstallationAuth } from "./installation-auth.js";
 import { scanEligible, scanInstallation } from "./repository-scan.js";

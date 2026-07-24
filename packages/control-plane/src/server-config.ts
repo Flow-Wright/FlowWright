@@ -24,8 +24,8 @@ import type { RetentionPolicy } from "./gc.js";
 import type { RateLimitOptions, RateLimiter } from "./rate-limit.js";
 import type { LogLevel, Logger } from "./logger.js";
 import type { RunQueue } from "./queue.js";
-import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services.js";
-import { ok, fail } from "./services.js";
+import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 
 
 const DAY_MS = 24 * 60 * 60 * 1000;

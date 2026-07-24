@@ -12,8 +12,8 @@ import {
   type ServiceContext,
   type ServiceError,
   type ServiceResult,
-} from "./services.js";
-import { ok, fail } from "./services.js";
+} from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 import { authorizeProjectAction, authorizeWorkspaceAction, type ResourceActor } from "./workspace-access.js";
 import { resolveInstallationAuth } from "./source-control/installation-auth.js";
 import { encodeCursor, decodeCursor } from "./cursor.js";

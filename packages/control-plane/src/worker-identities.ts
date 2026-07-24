@@ -26,8 +26,8 @@ import {
   type ServiceContext,
   type ServiceError,
   type ServiceResult,
-} from "./services.js";
-import { ok, fail } from "./services.js";
+} from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 
 const now = (ctx: ServiceContext): number => (ctx.now ?? Date.now)();
 const newToken = (): string => newSecretToken("fww_", 24, "hex");

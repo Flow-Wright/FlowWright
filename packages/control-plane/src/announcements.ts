@@ -7,8 +7,8 @@
 import type { AnnouncementDto, Role } from "@flowwright/api-contract";
 import { parseAnnouncementCreateRequest, parseAnnouncementUpdateRequest } from "@flowwright/api-contract";
 import type { AnnouncementRow } from "@flowwright/runtime";
-import { recordAudit, type ServiceContext, type ServiceResult } from "./services.js";
-import { ok, invalid, notFound } from "./services.js";
+import { recordAudit, type ServiceContext, type ServiceResult } from "./services/index.js";
+import { ok, invalid, notFound } from "./services/index.js";
 
 const now = (ctx: ServiceContext): number => (ctx.now ?? Date.now)();
 

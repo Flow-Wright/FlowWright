@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
 import { hashToken } from "../src/auth.js";
-import type { ServiceContext } from "../src/services.js";
+import type { ServiceContext } from "../src/services/index.js";
 import {
   createWorkerIdentity,
   deleteWorkerIdentity,

@@ -10,7 +10,7 @@ import { loadServerConfigFile, resolveSecretRef } from "../src/config-loader.js"
 import { applyFileOperationalConfig, applyOperationalConfig, effectiveEnforceTheme, effectiveExternalBaseUrl, effectiveLogLevel, effectiveOnboardingDismissed, effectiveTheme, serverConfigSources, updateServerConfig, type OperationalDefaults } from "../src/server-config.js";
 import { reconcileResources } from "../src/config-reconcile.js";
 import { silentLogger } from "../src/logger.js";
-import type { ServiceContext } from "../src/services.js";
+import type { ServiceContext } from "../src/services/index.js";
 
 let dir: string;
 let store: RunStore;

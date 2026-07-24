@@ -18,8 +18,8 @@ import { parseProxyUrl, parseUpdateOutboundProxyConfigRequest } from "@flowwrigh
 import type { OutboundProxyRow } from "@flowwright/runtime";
 import { createOutboundContext, type ResolvedProxy } from "@flowwright/outbound-network";
 import { decryptSecret, encryptSecret } from "./secrets.js";
-import { recordAudit, type ServiceContext, type ServiceResult } from "./services.js";
-import { ok, invalid, forbidden } from "./services.js";
+import { recordAudit, type ServiceContext, type ServiceResult } from "./services/index.js";
+import { ok, invalid, forbidden } from "./services/index.js";
 
 const now = (ctx: ServiceContext): number => (ctx.now ?? Date.now)();
 

@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
-import { createProject, updateProject, type ServiceContext } from "../src/services.js";
+import { createProject, updateProject, type ServiceContext } from "../src/services/index.js";
 
 let work: string;
 let store: RunStore;

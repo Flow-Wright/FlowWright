@@ -8,8 +8,8 @@
  * Every skip records a non-sensitive reason for diagnostics.
  */
 import type { ProjectRow, ProviderInstallationRow } from "@flowwright/runtime";
-import type { ServiceContext } from "./services.js";
-import { recordAudit } from "./services.js";
+import type { ServiceContext } from "./services/index.js";
+import { recordAudit } from "./services/index.js";
 import { asTriggerPolicy, evaluateTriggerPolicy } from "./source-control/trigger-policy.js";
 import { isTrustedEvent } from "./source-control/fork-trust.js";
 import { resolveInstallationAuth } from "./source-control/installation-auth.js";

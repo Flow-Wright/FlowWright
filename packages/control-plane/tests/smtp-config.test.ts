@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { openRunStore, type RunStore, type SmtpConfigRow } from "@flowwright/runtime";
 import { deleteSmtpConfig, getSmtpConfig, updateSmtpConfig } from "../src/smtp-config.js";
-import type { ServiceContext } from "../src/services.js";
+import type { ServiceContext } from "../src/services/index.js";
 import { reconcileSmtpConfig } from "../src/config-reconcile.js";
 
 let work: string;

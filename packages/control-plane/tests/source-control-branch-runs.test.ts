@@ -8,7 +8,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openRunStore, type RunStore } from "@flowwright/runtime";
-import * as svc from "../src/services.js";
+import * as svc from "../src/services/index.js";
 import { SourceControlProviderRegistry } from "../src/source-control/provider-adapter.js";
 import { FakeSourceControlProvider, fakeRepository } from "../src/source-control/fake-provider.js";
 import { consumeSourceControlEvent } from "../src/provider-events.js";

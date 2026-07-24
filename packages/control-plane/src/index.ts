@@ -54,7 +54,7 @@ export * from "./mfa-policy.js";
 export * from "./credential-providers.js";
 export * from "./key-rotation.js";
 export * from "./capacity.js";
-export * from "./services.js";
+export * from "./services/index.js";
 export * from "./outbound-proxy.js";
 export * from "./outbound-proxy-resolve.js";
 export * from "./smtp-config.js";

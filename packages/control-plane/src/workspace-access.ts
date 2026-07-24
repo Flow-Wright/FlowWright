@@ -1,8 +1,8 @@
 import type { WorkspaceCapabilitiesDto, WorkspaceRole } from "@flowwright/api-contract";
 import type { CredentialRow, ProjectRow, ProviderInstallationRow, RunRow, WorkspaceRow } from "@flowwright/runtime";
 import type { Principal } from "./auth.js";
-import type { ServiceContext, ServiceError, ServiceResult } from "./services.js";
-import { ok, fail } from "./services.js";
+import type { ServiceContext, ServiceError, ServiceResult } from "./services/index.js";
+import { ok, fail } from "./services/index.js";
 
 export type ResourceActor =
   | { kind: "user"; principal: Principal }
