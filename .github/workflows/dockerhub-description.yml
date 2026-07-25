@@ -1,0 +1,36 @@
+name: Docker Hub description
+
+# Mirrors DOCKERHUB.md onto the Docker Hub repository overview.
+#
+# Separate from docker-publish.yml on purpose: this should run when the *text*
+# changes, not every time an image is built. DOCKERHUB.md rather than README.md
+# because the README's relative links and mascot image 404 on Docker Hub, and it
+# sells the CLI rather than the image.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - DOCKERHUB.md
+      - .github/workflows/dockerhub-description.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          # Needs read/write/delete scope, which is broader than the push token,
+          # so it lives in its own secret and never touches an image build.
+          password: ${{ secrets.DOCKERHUB_DESCRIPTION_TOKEN }}
+          repository: flowwrightdev/flowwright
+          # Hard limit is 100 bytes — the action truncates and warns past that.
+          short-description: "Local-first, TypeScript-native pipeline engine — server + worker"
+          readme-filepath: ./DOCKERHUB.md
