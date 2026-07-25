@@ -1,0 +1,123 @@
+name: Docker publish
+
+# Publishes the server/worker image to Docker Hub for linux/amd64 + linux/arm64.
+#
+# Each architecture builds natively on its own runner (both are free for public
+# repos) and pushes untagged blobs by digest; the merge job then assembles one
+# multi-arch manifest and applies the tags. QEMU emulation is deliberately
+# avoided — an emulated arm64 build of this monorepo runs several times slower.
+#
+# Tags: every push to main moves `edge` and adds an immutable `sha-<short>`.
+# A commit that changes apps/server's version (the "Version Packages" merge)
+# additionally gets `X.Y.Z`, `X.Y`, and `latest`. The gate is a git diff of that
+# file rather than the changesets `published` output, so it stays correct for
+# server-only changes that publish nothing to npm — and if the npm release fails.
+#
+# Independent of release.yml: both fire on the same push, in any order.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: flowwrightdev/flowwright
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux/amd64, arch: amd64, runner: ubuntu-latest }
+          - { platform: linux/arm64, arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # No `tags:` here — push-by-digest pushes untagged blobs, and tags are
+      # applied to the merged manifest below. name-canonical makes the pushed
+      # image config carry the canonical repo name.
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ matrix.platform }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          # Scoped per arch: a shared scope means the two runners evict each
+          # other's cache and every build starts cold.
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+      - name: export digest
+        run: |
+          digest="${{ steps.build.outputs.digest }}"
+          mkdir -p /tmp/digests
+          touch "/tmp/digests/${digest#sha256:}"
+
+      # matrix.arch, not matrix.platform — artifact names cannot contain "/".
+      - uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ matrix.arch }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: Merge manifest + tag
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # need HEAD^ to diff the version
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - id: tags
+        name: compute tags
+        run: |
+          new=$(node -p "require('./apps/server/package.json').version")
+          old=$(git show HEAD^:apps/server/package.json | node -pe \
+                "try{JSON.parse(require('fs').readFileSync(0,'utf8')).version}catch(e){''}")
+          t="-t $IMAGE:edge -t $IMAGE:sha-${GITHUB_SHA::7}"
+          if [ "$new" != "$old" ]; then
+            echo "release $old -> $new"
+            t="$t -t $IMAGE:$new -t $IMAGE:${new%.*} -t $IMAGE:latest"
+          else
+            echo "no version change ($new) — edge only"
+          fi
+          echo "args=$t" >> "$GITHUB_OUTPUT"
+
+      - name: create manifest
+        working-directory: /tmp/digests
+        run: |
+          docker buildx imagetools create ${{ steps.tags.outputs.args }} \
+            $(printf "$IMAGE@sha256:%s " *)
+
+      - name: verify manifest has both platforms
+        run: |
+          out=$(docker buildx imagetools inspect "$IMAGE:edge")
+          echo "$out"
+          for p in linux/amd64 linux/arm64; do
+            echo "$out" | grep -q "$p" || { echo "manifest missing $p"; exit 1; }
+          done

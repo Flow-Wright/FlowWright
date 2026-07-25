@@ -10,10 +10,13 @@
 # web UI, the admin API, or declaratively via `resources.users` in the config
 # file (there is no CLI user command). Set FW_AUTH=disabled to keep all callers
 # as implicit admins. State persists in the `data` volume.
+#
+# Images are published for linux/amd64 and linux/arm64. Pin a version with
+# FLOWWRIGHT_VERSION=0.1.0 docker compose up -d, or run a local build with
+# `docker build -t flowwrightdev/flowwright:latest .` first.
 services:
   flowwright:
-    build: .
-    image: flowwright
+    image: flowwrightdev/flowwright:${FLOWWRIGHT_VERSION:-latest}
     ports:
       - "4317:4317"
     volumes:
@@ -33,7 +36,7 @@ services:
 
   # Execution workers — claim queued runs from the shared store. Scale freely.
   worker:
-    image: flowwright
+    image: flowwrightdev/flowwright:${FLOWWRIGHT_VERSION:-latest}
     depends_on:
       - flowwright
     volumes:

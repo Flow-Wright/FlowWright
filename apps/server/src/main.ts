@@ -11,7 +11,7 @@
  */
 import "reflect-metadata";
 import { spawn } from "node:child_process";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildEmailFromRow } from "./notifications/smtp-adapter.js";
 import { fileURLToPath } from "node:url";
@@ -60,7 +60,10 @@ import { initialAdminPasswordPath } from "./auth/setup-file.js";
 
 const SERVER_CONFIG_FILE = "flowwright.server.yaml";
 
-const VERSION = "0.1.0";
+// Read from the package's own package.json so /api/health tracks the changeset
+// bump automatically (dist/main.js → ../package.json is the package root).
+const VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string })
+  .version;
 
 /** node:sqlite is flag-gated before Node 24. Re-exec once with the flag if the
  * runtime doesn't expose it, forwarding signals so shutdown stays graceful. */

@@ -52,35 +52,68 @@ jobs:
         run: pnpm test:e2e:web
 
   docker:
-    name: Docker build + start smoke
+    name: Docker build + compose smoke
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       # Validates the manifest/install/build layer (the image failed to build
       # after the CLI lost its server command and packages were renamed).
+      # Tagged as the published name so compose — which no longer carries a
+      # `build:` — resolves this local image instead of pulling from Docker Hub.
       - name: build image
-        run: docker build -t flowwright .
+        run: docker build -t flowwrightdev/flowwright:latest .
 
       - name: validate compose file
         run: docker compose config -q
 
-      # Start the container and hit the public /api/health (no auth needed).
-      # Exercises the server entrypoint — the same binary path compose runs.
-      - name: start server + health check
+      - name: start server + worker
+        run: docker compose up -d
+
+      # Public /api/health needs no auth. Exercises the server entrypoint —
+      # the same binary path compose runs in production.
+      - name: server health check
         run: |
-          docker run -d --name fw -p 4317:4317 flowwright
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:4317/api/health >/dev/null; then
               echo "healthy"; exit 0
             fi
             sleep 2
           done
-          echo "server did not become healthy"; docker logs fw; exit 1
+          echo "server did not become healthy"; docker compose logs; exit 1
+
+      # The runtime image ships only pruned production trees, so apps/web/dist
+      # is copied in explicitly. If it ever goes missing, findWebRoot() returns
+      # undefined and the server silently serves the embedded prototype UI —
+      # /api/health stays green. The real SPA has <div id="root">; the embedded
+      # UI (packages/control-plane/src/ui.ts) uses id="app" and has no "root".
+      - name: real web UI is served, not the embedded fallback
+        run: |
+          html=$(curl -fsS http://localhost:4317/)
+          echo "$html" | grep -q 'id="root"' \
+            || { echo "embedded fallback served — apps/web/dist missing from the image"; exit 1; }
+          # Fetching the hashed entry chunk proves the whole dist tree shipped,
+          # not just index.html (asset paths bypass the SPA fallback, so a
+          # missing file 404s rather than returning the shell).
+          asset=$(echo "$html" | grep -o '/assets/index-[^"]*\.js' | head -1)
+          [ -n "$asset" ] || { echo "no hashed asset reference in index.html"; exit 1; }
+          curl -fsS -o /dev/null "http://localhost:4317$asset"
+
+      # `restart: unless-stopped` means a crash-looping worker still looks
+      # "running" to compose ps — assert on the line it logs once started.
+      - name: worker entrypoint booted
+        run: |
+          for i in $(seq 1 30); do
+            if docker compose logs worker | grep -q 'workerId'; then
+              echo "worker started"; exit 0
+            fi
+            sleep 2
+          done
+          echo "worker did not start"; docker compose logs worker; exit 1
 
       - name: cleanup
         if: always()
-        run: docker rm -f fw || true
+        run: docker compose down -v || true
 
   k8s-e2e:
     name: Kubernetes executor e2e (kind)

@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@flowwright/cli"><img src="https://shieldcn.dev/badge/npm-%40flowwright%2Fcli-cb3837.svg?variant=outline&amp;logo=npm" alt="@flowwright/cli on npm" /></a>
+  <a href="https://hub.docker.com/r/flowwrightdev/flowwright"><img src="https://shieldcn.dev/badge/docker-flowwright-2496ed.svg?variant=outline&amp;logo=docker" alt="flowwrightdev/flowwright on Docker Hub" /></a>
   <a href="LICENSE"><img src="https://shieldcn.dev/badge/license-MIT-22c55e.svg?variant=outline&amp;logo=opensourceinitiative" alt="MIT license" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://shieldcn.dev/badge/TypeScript-native-3178c6.svg?variant=branded&amp;logo=typescript" alt="TypeScript native" /></a>
   <a href="https://nodejs.org/"><img src="https://shieldcn.dev/badge/Node.js-24%2B-5fa04e.svg?variant=outline&amp;logo=nodedotjs" alt="Requires Node.js 24 or newer" /></a>
@@ -213,7 +214,13 @@ The app suite has two deployable services:
 | [`flowwright-server`](apps/server) | API and web UI for projects, users, triggers, queues, run history, policies, and configuration. |
 | [`flowwright-worker`](apps/worker) | Standalone worker that claims and executes queued runs. |
 
-Run the built server locally:
+Both ship in one image, for `linux/amd64` and `linux/arm64`:
+
+```console
+$ docker run -d -p 4317:4317 -v flowwright-data:/data flowwrightdev/flowwright
+```
+
+Or from a clone, run the built server directly:
 
 ```console
 $ node apps/server/dist/main.js

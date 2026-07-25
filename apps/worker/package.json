@@ -8,6 +8,7 @@
   "bin": {
     "flowwright-worker": "./dist/main.js"
   },
+  "files": ["dist"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "cd ../.. && FW_DATA_DIR=.flowwright-dev apps/worker/node_modules/.bin/tsx --tsconfig apps/worker/tsconfig.json apps/worker/src/main.ts",

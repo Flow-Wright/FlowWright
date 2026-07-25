@@ -4,14 +4,39 @@ How to run the FlowWright server and worker fleet in production. For what the
 server *is* and its execution modes, read [Server & workers](server.md) first;
 for every knob, see [Configuration](configuration.md).
 
-## Docker Compose (single host)
+## The image
 
-The repo ships a ready `Dockerfile` and `compose.yml`:
+The server and worker ship as one published image,
+[`flowwrightdev/flowwright`](https://hub.docker.com/r/flowwrightdev/flowwright), built
+for `linux/amd64` and `linux/arm64`. Which daemon runs is chosen by the command:
 
 ```console
+$ docker run -d -p 4317:4317 -v flowwright-data:/data flowwrightdev/flowwright
+```
+
+| Tag | Moves | Use it for |
+| --- | --- | --- |
+| `X.Y.Z` | never | production — pin an exact release |
+| `X.Y` | patch releases | production, if you want patches automatically |
+| `latest` | every release | trying it out |
+| `edge` | every merge to `main` | testing an unreleased fix |
+| `sha-<short>` | never | reproducing one exact commit |
+
+## Docker Compose (single host)
+
+`compose.yml` runs the server plus a scalable worker pool against the published
+image — no clone or local build needed:
+
+```console
+$ curl -O https://raw.githubusercontent.com/Flow-Wright/FlowWright/main/compose.yml
 $ docker compose up -d                    # server + 1 worker
 $ docker compose up -d --scale worker=4   # server + 4 workers
 ```
+
+Pin a release with `FLOWWRIGHT_VERSION=0.1.0 docker compose up -d`.
+
+To run your own build instead, `docker build -t flowwrightdev/flowwright:latest .`
+from a clone first — compose picks up the local tag.
 
 The server runs enqueue-only (`FW_WORKERS=0`); workers share the `data` volume
 (SQLite queue, logs, artifacts). On first boot the server bootstraps an admin and
@@ -43,9 +68,10 @@ from the store, so replace them one at a time behind your load balancer.
 Two independent things can involve Kubernetes:
 
 - **Running the daemons in a cluster** — the server and worker are ordinary
-  12-factor containers: run each as a Deployment, configure via env or a mounted
-  config file (`FW_CONFIG_FILE`), probe `GET /healthz`, and back them with
-  PostgreSQL + S3 as above. Send `SIGTERM` for graceful shutdown (traffic,
+  12-factor containers: run each as a Deployment from `flowwrightdev/flowwright`
+  (command `/app/apps/server/dist/main.js` or `/app/apps/worker/dist/main.js`),
+  configure via env or a mounted config file (`FW_CONFIG_FILE`), probe
+  `GET /healthz`, and back them with PostgreSQL + S3 as above. Send `SIGTERM` for graceful shutdown (traffic,
   schedulers, GC, and the queue stop before state closes).
 - **Executing stages as Pods** — a worker can use the Kubernetes executor
   (`@flowwright/executor-k8s`): each container stage runs as a Pod driving the
