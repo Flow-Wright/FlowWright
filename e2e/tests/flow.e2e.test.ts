@@ -90,6 +90,35 @@ describe("flow CLI (e2e — real binary)", () => {
     expect(out.out).toContain("npx @flowwright/cli run");
   });
 
+  it("treats a missing command as a usage error, but `help` as success", () => {
+    const bare = flow([], tmp());
+    expect(bare.code).toBe(1);
+    expect(bare.err).toContain("Usage:");
+    expect(bare.out).toBe("");
+
+    const help = flow(["help"], tmp());
+    expect(help.code).toBe(0);
+    expect(help.out).toContain("Usage:");
+  });
+
+  it("rejects a flag the command does not read", () => {
+    const bad = flow(["list", "--junit", "x.xml", "--no-color"], tmp());
+    expect(bad.code).toBe(1);
+    expect(bad.err).toContain("--junit is not an option for this command");
+
+    // …while the legal combinations keep working.
+    const ok = flow(["run", "--no-color", "-j", "2", "--no-history", "-f", fixture("ok.pipeline.ts")], tmp());
+    expect(ok.code).toBe(0);
+  });
+
+  it("explain --json emits the execution plan", () => {
+    const out = flow(["explain", "--json", "-f", fixture("ok.pipeline.ts")], tmp());
+    expect(out.code).toBe(0);
+    const plan: { name: string; stages: unknown[] } = JSON.parse(out.out);
+    expect(plan.name).toBe("e2e-app");
+    expect(plan.stages.length).toBeGreaterThan(0);
+  });
+
   // The distributed server+worker scenario moved out of the CLI: it is exercised
   // by the deployable daemons (apps/server / apps/worker) and their tests
   // (server queue.test.ts, apps/server nest-execution.test.ts). The CLI no longer

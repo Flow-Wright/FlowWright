@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { existsSync } from "node:fs";
 import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -88,6 +89,17 @@ describe("initCommand", () => {
     expect(out.join("")).toContain("detected: npm · test");
 
     expect(initCommand(io)).toBe(1); // refuses to overwrite
+  });
+
+  it("honours -f and writes to the named file", async () => {
+    await writeFile(join(dir, "package.json"), JSON.stringify({ name: "app" }));
+    const out: string[] = [];
+    const io: Io = { out: (s) => out.push(s), err: () => {}, cwd: dir, color: false, json: false, env: {} };
+
+    expect(initCommand(io, false, "custom.ts")).toBe(0);
+    expect(await readFile(join(dir, "custom.ts"), "utf8")).toContain("pipeline({");
+    expect(existsSync(join(dir, "pipeline.ts"))).toBe(false);
+    expect(out.join("")).toContain("flow run -f custom.ts");
   });
 
   it("--plugins emits a plugin-node pipeline for a Node project", async () => {

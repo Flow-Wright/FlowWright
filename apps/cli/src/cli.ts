@@ -64,11 +64,11 @@ Commands:
   validate    Load and validate the pipeline
   init        Scaffold a starter pipeline.ts (--plugins uses @flowwright/plugin-node)
   list        Show recent runs
-  logs        Show logs for a run (logs [run-id|latest] [--stage <name>])
+  logs        Show logs for a run (logs [run-id|latest] [--stage <id|name>])
   backup      Snapshot the local run-history DB (backup <path>)
-  clean       Purge local run history + logs (--all also clears the cache)
+  clean       Purge local run history + logs (--all removes all of .flowwright/)
   doctor      Check the environment for running pipelines (local/CI)
-  migrate     Scan a Jenkinsfile → suggested pipeline.ts (migrate jenkinsfile <path>)
+  migrate     Scan a Jenkinsfile → suggested pipeline.ts (migrate [jenkinsfile] <path>)
   export      Print a CI wrapper config (export github-actions|gitlab-ci|jenkins)
 
 The CLI runs pipelines locally and nothing else. Teams, projects, users/tokens,
@@ -77,20 +77,42 @@ remote runs and the web UI are the app suite (flowwright-server / flowwright-wor
 
 Options:
   -f, --file <path>       Pipeline file (default: pipeline.ts)
-  -j, --concurrency <N>   Run up to N stages in parallel over the DAG (default: 1)
-  -w, --watch             Re-run on file changes (run)
+  -j, --concurrency <N>   Run up to N stages in parallel over the DAG
+                            (default: the pipeline's concurrency, else 1)
+  -w, --watch             Re-run on file changes; not recorded to history (run)
       --reporter <kind>   pretty | ci | github | gitlab | json (auto-detected in CI)
       --junit <path>      Also write a JUnit XML report (run)
-      --json              Shorthand for --reporter json (run)
-      --stage <name>      Filter to one stage (logs)
-      --all               Also clear the cache (clean)
+      --json              Emit machine-readable output (run, explain)
+      --stage <id|name>   Filter to one stage (logs)
+      --all               Remove all of .flowwright/, cache and stash too (clean)
       --out <path>        Write the suggested pipeline.ts (migrate)
+      --plugins           Scaffold with @flowwright/plugin-node (init)
       --no-history        Don't record this run to history (run)
       --no-docker         Run container stages on the host instead of Docker (run)
       --no-color          Disable colored output
   -h, --help              Show this help
       --version           Show version
 `;
+
+/** Flags every command honours. */
+const GLOBAL_FLAGS = ["help", "version", "no-color"];
+
+/** Flags each command actually reads. A flag a command ignores is a silent lie —
+ *  reject it instead, so `flow list --junit x.xml` fails loudly rather than
+ *  pretending it wrote a report. An unlisted command skips the check. */
+const ACCEPTS: Record<string, string[]> = {
+  run: ["file", "concurrency", "watch", "json", "reporter", "junit", "no-history", "no-docker"],
+  explain: ["file", "json"],
+  validate: ["file"],
+  doctor: ["file"],
+  init: ["file", "plugins"],
+  list: [],
+  logs: ["stage"],
+  backup: [],
+  clean: ["all"],
+  migrate: ["out"],
+  export: [],
+};
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -120,9 +142,23 @@ async function main(): Promise<number> {
   }
 
   const command = positionals[0];
-  if (values.help === true || command === undefined || command === "help") {
+  if (values.help === true || command === "help") {
     process.stdout.write(HELP);
-    return command === undefined ? 1 : 0;
+    return 0;
+  }
+  // No command is a usage error: help goes to stderr so `flow > out` doesn't look
+  // like it succeeded with a file full of help text.
+  if (command === undefined) {
+    process.stderr.write(HELP);
+    return 1;
+  }
+
+  const unexpected = Object.keys(values).find(
+    (k) => !GLOBAL_FLAGS.includes(k) && !(ACCEPTS[command] ?? []).includes(k),
+  );
+  if (unexpected !== undefined && ACCEPTS[command] !== undefined) {
+    process.stderr.write(`flow ${command}: --${unexpected} is not an option for this command\n`);
+    return 1;
   }
 
   const color = values["no-color"] !== true && process.stdout.isTTY === true && process.env["NO_COLOR"] === undefined;
@@ -173,7 +209,7 @@ async function main(): Promise<number> {
     case "validate":
       return validateCommand(file, io);
     case "init":
-      return initCommand(io, values.plugins === true);
+      return initCommand(io, values.plugins === true, file);
     case "list":
       return listCommand(io);
     case "backup":

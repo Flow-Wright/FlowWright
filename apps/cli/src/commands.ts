@@ -104,6 +104,9 @@ async function runWatch(file: string, io: Io, flags: RunFlags): Promise<number> 
     }
   };
 
+  // History is forced off below: a watch loop re-runs on every save, and recording
+  // those would bury real runs in `flow list`. Say so rather than surprising anyone.
+  io.out(`${c.dim("watch mode — runs are not recorded to history")}\n`);
   await once();
   const watcher = watchProject(io.cwd, () => void once());
   await new Promise<void>((res) => {
@@ -219,16 +222,18 @@ export async function doctorCommand(file: string, io: Io): Promise<number> {
   if (git.sha !== undefined) pass(`git: ${git.branch ?? "detached HEAD"}${git.tag !== undefined ? ` (${git.tag})` : ""} @ ${git.sha.slice(0, 7)}`);
   else warn("not a git repo — branch/commit context won't be recorded");
 
-  // Local state dir is writable.
+  // Local state dir is writable. doctor is a check — probe the parent when
+  // .flowwright doesn't exist yet rather than creating it as a side effect.
   const dir = resolve(io.cwd, ".flowwright");
+  const probeDir = existsSync(dir) ? dir : io.cwd;
+  const probe = join(probeDir, ".flowwright-probe");
   try {
-    mkdirSync(dir, { recursive: true });
-    const probe = join(dir, ".doctor-probe");
     writeFileSync(probe, "ok");
-    rmSync(probe, { force: true });
     pass(".flowwright is writable (run history + cache)");
   } catch {
     fail(".flowwright is not writable in this directory");
+  } finally {
+    rmSync(probe, { force: true });
   }
 
   io.out(`\n${ok ? c.green("✓ ready") : c.red("✗ issues found")}\n`);
@@ -316,7 +321,9 @@ export async function logsCommand(io: Io, runArg: string | undefined, stage: str
     io.out(`\n${c.bold(run.pipeline)} ${c.dim(`· ${run.id} · ${run.status}`)}\n`);
     const logsDir = resolve(io.cwd, ".flowwright", "runs", run.id, "logs");
     for (const s of await store.getStages(run.id)) {
-      if (stage !== undefined && s.stageId !== stage) continue;
+      // Match the id or the display name — `stage("Typecheck", {id:"typecheck"})`
+      // makes either a reasonable thing to type.
+      if (stage !== undefined && s.stageId !== stage && s.name !== stage) continue;
       io.out(`\n${stageSymbol(s.status, c)} ${c.bold(s.name)} ${c.dim(`(${s.status})`)}\n`);
       const file = join(logsDir, `${s.stageId}.log`);
       io.out(existsSync(file) ? readFileSync(file, "utf8") : c.dim("  (no output)\n"));
@@ -333,6 +340,13 @@ export async function explainCommand(file: string, io: Io): Promise<number> {
   if (plan instanceof Error) {
     io.err(`${c.red("error:")} ${plan.message}\n`);
     return 1;
+  }
+
+  // The plan is already the JSON IR the runtime and workers consume — hand it over
+  // as-is rather than inventing a second shape.
+  if (io.json) {
+    io.out(`${JSON.stringify(plan, null, 2)}\n`);
+    return 0;
   }
 
   io.out(`\n${c.bold("Pipeline:")} ${plan.name}\n`);
@@ -391,23 +405,23 @@ export async function validateCommand(file: string, io: Io): Promise<number> {
   return 1;
 }
 
-export function initCommand(io: Io, plugins = false): number {
+export function initCommand(io: Io, plugins = false, file = "pipeline.ts"): number {
   const c = makeColor(io.color);
-  const target = resolve(io.cwd, "pipeline.ts");
+  const target = resolve(io.cwd, file);
   if (existsSync(target)) {
-    io.err(`${c.yellow("!")} pipeline.ts already exists\n`);
+    io.err(`${c.yellow("!")} ${file} already exists\n`);
     return 1;
   }
   const detected = detectProject(io.cwd);
   const usePlugins = plugins && detected.hasPackageJson;
   writeFileSync(target, usePlugins ? scaffoldPluginPipeline(detected) : scaffoldPipeline(detected));
 
-  io.out(`${c.green("✓")} created ${c.bold("pipeline.ts")}\n`);
+  io.out(`${c.green("✓")} created ${c.bold(file)}\n`);
   const summary = detected.scripts.length > 0 ? `${detected.packageManager} · ${detected.scripts.join(", ")}` : detected.packageManager;
   io.out(`  ${c.dim(`detected: ${summary}`)}\n`);
   if (plugins && !detected.hasPackageJson) io.err(`  ${c.yellow("!")} --plugins needs a Node project; wrote a plain pipeline instead\n`);
   if (usePlugins) io.out(`\n  install: ${c.cyan(`${detected.packageManager} add -D @flowwright/plugin-node`)}\n`);
-  io.out(`\n  next: ${c.cyan("flow run")}\n`);
+  io.out(`\n  next: ${c.cyan(file === "pipeline.ts" ? "flow run" : `flow run -f ${file}`)}\n`);
   return 0;
 }
 

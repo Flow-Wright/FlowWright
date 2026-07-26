@@ -109,6 +109,27 @@ describe("cli commands (e2e against a fixture pipeline.ts)", () => {
     }
   });
 
+  it("logs --stage matches the stage id or its display name", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "fw-stage-"));
+    try {
+      expect(await runCommand(fixture, mkIo({ cwd }).io)).toBe(0);
+
+      const byId = mkIo({ cwd });
+      expect(await logsCommand(byId.io, "latest", "greet")).toBe(0);
+      expect(byId.out()).toContain("hi-from-fixture");
+
+      const byName = mkIo({ cwd });
+      expect(await logsCommand(byName.io, "latest", "Greet")).toBe(0);
+      expect(byName.out()).toContain("hi-from-fixture");
+
+      const miss = mkIo({ cwd });
+      expect(await logsCommand(miss.io, "latest", "nope")).toBe(0);
+      expect(miss.out()).not.toContain("hi-from-fixture");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
   it("clean purges local run history", async () => {
     const cwd = await mkdtemp(join(tmpdir(), "fw-clean-"));
     try {
@@ -131,8 +152,18 @@ describe("cli commands (e2e against a fixture pipeline.ts)", () => {
       expect(await doctorCommand(fixture, io)).toBe(0);
       expect(out()).toContain("loads and validates");
       expect(out()).toContain("ready");
+      // doctor is a check, not a setup step — it must not create .flowwright/.
+      expect(existsSync(join(cwd, ".flowwright"))).toBe(false);
     } finally {
       await rm(cwd, { recursive: true, force: true });
     }
+  });
+
+  it("explain --json emits the execution plan", async () => {
+    const { io, out } = mkIo({ json: true });
+    expect(await explainCommand(fixture, io)).toBe(0);
+    const plan: { name: string; stages: { id: string }[] } = JSON.parse(out());
+    expect(plan.name).toBe("fixture");
+    expect(plan.stages.map((s) => s.id)).toContain("greet");
   });
 });
