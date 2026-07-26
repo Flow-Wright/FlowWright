@@ -252,8 +252,8 @@ export function pipeline(config: PipelineConfig): PipelineDefinition {
 /**
  * Run the recording dry-run and lower the pipeline into an {@link ExecutionPlan}.
  * Pure with respect to the filesystem — `sh`/`artifact`/`cache` only record. A
- * stage body that throws during recording is marked `dynamic: true` (its steps
- * may be incomplete) rather than failing the build.
+ * stage body that throws fails the build: a half-recorded stage would run some
+ * of its steps and report success, which is worse than not running at all.
  */
 export async function buildExecutionPlan(def: PipelineDefinition): Promise<ExecutionPlan> {
   const ids = assignStageIds(def.stages);
@@ -270,14 +270,19 @@ export async function buildExecutionPlan(def: PipelineDefinition): Promise<Execu
 /** Run one stage body in record mode and lower it into an {@link IRStage}. */
 async function recordStage(sdef: StageDefinition, id: string): Promise<IRStage> {
   const recorder: StageRecorder = { steps: [], produces: [], cacheKeys: [], stashes: [] };
-  let dynamic = false;
 
   setActiveRecorder(recorder);
   try {
     await sdef.run(recordContext());
-  } catch {
-    dynamic = true;
+  } catch (e) {
+    // Name the stage: the raw stack points into pipeline.ts but never says which
+    // body it was. Embed the stack rather than using `cause` — the loader child
+    // prints `e.stack`, and Node's stack does not include a cause chain.
+    const detail = e instanceof Error ? (e.stack ?? e.message) : String(e);
+    throw new Error(`stage "${sdef.name}" (${id}) threw while recording the plan:\n${detail}`);
   } finally {
+    // Still required on the throwing path: buildExecutionPlan also runs in-process
+    // (server, tests), where a leaked recorder would capture a later stage's steps.
     clearActiveRecorder();
   }
 
@@ -297,7 +302,7 @@ async function recordStage(sdef: StageDefinition, id: string): Promise<IRStage> 
     produces: unique([...sdef.produces, ...recorder.produces]),
     cacheKeys: recorder.cacheKeys,
     ...(recorder.stashes.length > 0 ? { stashes: recorder.stashes } : {}),
-    dynamic,
+    dynamic: false,
   };
 }
 

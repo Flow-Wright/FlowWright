@@ -6,33 +6,31 @@
  */
 import { requireRecorder } from "./recorder.js";
 
-export interface ArtifactUploadOptions {
-  readonly name?: string;
-  readonly ifNotFound?: "error" | "warn" | "ignore";
-}
-
 export interface CacheKeyOptions {
   /** Cache key, e.g. `node-${hashFiles('pnpm-lock.yaml')}`. */
   readonly key: string;
 }
 
-export interface CacheRestoreResult {
-  readonly hit: boolean;
-}
-
 export const artifact = {
   /** Declare an output path produced by this stage. */
-  upload(path: string, _opts?: ArtifactUploadOptions): Promise<void> {
+  upload(path: string): Promise<void> {
     requireRecorder("artifact.upload").produces.push(path);
     return Promise.resolve();
   },
 };
 
 export const cache = {
-  /** Restore a cached path by key. Records a `restore` cacheKey. */
-  restore(path: string, opts: CacheKeyOptions): Promise<CacheRestoreResult> {
+  /**
+   * Restore a cached path by key. Records a `restore` cacheKey.
+   *
+   * Returns nothing: this runs during the recording pass, before any cache is
+   * consulted, so there is no hit/miss to report. The real restore happens later
+   * — possibly on another machine — and surfaces as a `cache.restored` event.
+   * Make the command idempotent rather than branching on a result here.
+   */
+  restore(path: string, opts: CacheKeyOptions): Promise<void> {
     requireRecorder("cache.restore").cacheKeys.push({ op: "restore", path, key: opts.key, resolvedKey: null });
-    return Promise.resolve({ hit: false });
+    return Promise.resolve();
   },
   /** Save a path under a key. Records a `save` cacheKey. */
   save(path: string, opts: CacheKeyOptions): Promise<void> {

@@ -6,6 +6,7 @@
  * validation, and policy helpers.
  */
 export * from "./ir.js";
+export * from "./duration.js";
 export * from "./events.js";
 export * from "./validate.js";
 export * from "./policy.js";

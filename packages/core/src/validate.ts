@@ -13,6 +13,7 @@
  * list of {@link ValidationError}s with precise paths. It never throws.
  */
 import { IR_VERSION, type ExecutionPlan } from "./ir.js";
+import { isUnitlessDuration, parseDuration } from "./duration.js";
 
 /** A single validation failure, located by a JSON-ish path. */
 export interface ValidationError {
@@ -35,6 +36,7 @@ export type ValidationCode =
   | "bad_stage_id"
   | "duplicate_stage_id"
   | "negative_retries"
+  | "bad_duration"
   | "unknown_need"
   | "self_need"
   | "cycle"
@@ -256,7 +258,7 @@ function validateStageFields(
 
   validateWhen(stage["when"], `${p}.when`, err);
 
-  requireStringOrNull(stage["timeout"], `${p}.timeout`, err);
+  requireDurationOrNull(stage["timeout"], `${p}.timeout`, err);
   requireBoolean(stage["continueOnError"], `${p}.continueOnError`, err);
 
   const retries = stage["retries"];
@@ -413,7 +415,7 @@ function validateSteps(
       seen.add(step["id"]);
     }
 
-    requireStringOrNull(step["timeout"], `${p}.timeout`, err);
+    requireDurationOrNull(step["timeout"], `${p}.timeout`, err);
     requireNonEmptyString(step["cwd"], `${p}.cwd`, "cwd", err, /* allowEmpty */ true);
     validateEnv(step["env"], `${p}.env`, err);
 
@@ -651,6 +653,28 @@ function requireStringOrNull(
   err: (path: string, code: ValidationCode, message: string) => void,
 ): void {
   if (v !== null && typeof v !== "string") err(path, "wrong_type", `${path} must be a string or null`);
+}
+
+/** A timeout: `null`, or a duration the runtime can actually parse. Catching this
+ *  here means a typo fails `flow validate` instead of throwing mid-stage. */
+function requireDurationOrNull(
+  v: unknown,
+  path: string,
+  err: (path: string, code: ValidationCode, message: string) => void,
+): void {
+  requireStringOrNull(v, path, err);
+  if (typeof v !== "string") return;
+  if (isUnitlessDuration(v)) {
+    const n = v.trim();
+    err(path, "bad_duration", `duration ${JSON.stringify(v)} has no unit — did you mean "${n}s"? (a bare number is milliseconds)`);
+    return;
+  }
+  try {
+    parseDuration(v);
+  } catch {
+    // validate never throws; turn the parse failure into an error entry.
+    err(path, "bad_duration", `invalid duration ${JSON.stringify(v)} — use 500ms, 30s, 10m or 2h`);
+  }
 }
 
 function requireNonEmptyString(

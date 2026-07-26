@@ -358,8 +358,7 @@ export async function explainCommand(file: string, io: Io): Promise<number> {
     const needs = stage.needs.length > 0 ? c.dim(` ← ${stage.needs.join(", ")}`) : "";
     const when = whenLabel(stage.when);
     const container = stage.container !== undefined ? `  ${c.dim(`[${stage.container}]`)}` : "";
-    const dyn = stage.dynamic ? `  ${c.yellow("(dynamic)")}` : "";
-    io.out(`  ${c.cyan(stage.id)}${needs}${container}${when ? `  ${c.dim(when)}` : ""}${dyn}\n`);
+    io.out(`  ${c.cyan(stage.id)}${needs}${container}${when ? `  ${c.dim(when)}` : ""}\n`);
     if (stage.services && stage.services.length > 0) {
       io.out(`      ${c.dim(`⧉ services: ${stage.services.map((s) => `${s.name} (${s.image})`).join(", ")}`)}\n`);
     }

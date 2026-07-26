@@ -373,3 +373,34 @@ describe("validateExecutionPlan — typed credential bindings", () => {
     expect(codes(validateExecutionPlan(withCreds([{ id: "a", type: "secretText", binding: { kind: "env", name: "OK", extra: 1 } }])))).toContain("unknown_field");
   });
 });
+
+describe("validateExecutionPlan — durations", () => {
+  it("accepts every unit and null", () => {
+    for (const timeout of [null, "500ms", "30s", "10m", "2h", "1.5h"]) {
+      const p = basePlan();
+      (p["stages"] as Record<string, unknown>[])[0]!["timeout"] = timeout;
+      expect(codes(validateExecutionPlan(p))).toEqual([]);
+    }
+  });
+
+  it("rejects a malformed stage timeout", () => {
+    const p = basePlan();
+    (p["stages"] as Record<string, unknown>[])[0]!["timeout"] = "10 minutes";
+    expect(codes(validateExecutionPlan(p))).toEqual(["bad_duration"]);
+  });
+
+  it("rejects a unitless duration, which would silently mean milliseconds", () => {
+    const p = basePlan();
+    (p["stages"] as Record<string, unknown>[])[0]!["timeout"] = "10";
+    const r = validateExecutionPlan(p);
+    expect(codes(r)).toEqual(["bad_duration"]);
+    if (!r.ok) expect(r.errors[0]!.message).toContain('did you mean "10s"');
+  });
+
+  it("rejects a malformed step timeout", () => {
+    const p = basePlan();
+    const stage = (p["stages"] as Record<string, unknown>[])[0]!;
+    (stage["steps"] as Record<string, unknown>[])[0]!["timeout"] = "soon";
+    expect(codes(validateExecutionPlan(p))).toEqual(["bad_duration"]);
+  });
+});

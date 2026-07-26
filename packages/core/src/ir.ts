@@ -219,7 +219,11 @@ export interface IRStage {
   readonly cacheKeys: readonly IRCacheKey[];
   /** Stash/unstash ops. Absent when the stage declares none (byte-stability). */
   readonly stashes?: readonly IRStash[];
-  /** `true` when the body could not be fully recorded (steps may be incomplete). */
+  /**
+   * Always `false` — a stage body that throws now fails the build rather than
+   * recording a partial stage. Retained for plan-contract compatibility so
+   * already-stored plans still validate.
+   */
   readonly dynamic: boolean;
 }
 

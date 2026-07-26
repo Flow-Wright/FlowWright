@@ -69,7 +69,7 @@ describe("buildExecutionPlan — recording dry-run", () => {
     expect(validateExecutionPlan(plan).ok).toBe(true);
   });
 
-  it("marks a stage dynamic when its body throws, keeping steps recorded so far", async () => {
+  it("fails the build when a stage body throws, naming the stage", async () => {
     const def = pipeline({
       name: "p",
       stages: [
@@ -79,9 +79,21 @@ describe("buildExecutionPlan — recording dry-run", () => {
         }),
       ],
     });
-    const plan = await buildExecutionPlan(def);
-    expect(plan.stages[0]!.dynamic).toBe(true);
-    expect(plan.stages[0]!.steps[0]!.cmd).toEqual(["echo", "before"]);
+    // A half-recorded stage would run `echo before` and report success.
+    await expect(buildExecutionPlan(def)).rejects.toThrow(/stage "Flaky" \(flaky\)[\s\S]*boom/);
+  });
+
+  it("fails the build when a post handler throws", async () => {
+    const def = pipeline({
+      name: "p",
+      stages: [stage("Build", async () => void (await sh`echo hi`))],
+      post: {
+        always: () => {
+          throw new Error("boom");
+        },
+      },
+    });
+    await expect(buildExecutionPlan(def)).rejects.toThrow(/post-always/);
   });
 
   it("slugs stage names and de-collides ids", async () => {
