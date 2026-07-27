@@ -106,10 +106,26 @@ function idPart(v: string): string {
  * checks, publish depends on build. Compose the list directly, or wrap it in
  * `group("ci", nodeStages(...))` to namespace the ids.
  */
-export function nodeStages(options: NodePipelineOptions = {}): StageDefinition[] {
+export function nodeStages(options: Omit<NodePipelineOptions, "name"> = {}): StageDefinition[] {
   const pm = options.packageManager ?? "pnpm";
   const useCache = options.cache ?? true;
   const installEnabled = enabled(options.install, true);
+  const buildEnabled = enabled(options.build, true);
+
+  // An option this configuration cannot honor is a plan-time error, not a silent
+  // no-op. Guards read the raw options: only an explicitly passed value is a
+  // contradiction — a default the config can't use is just narrowed. The runtime
+  // checks back up the types, since `flow validate` runs pipeline.ts through tsx
+  // without typechecking it.
+  if ((options as NodePipelineOptions).name !== undefined) {
+    throw new Error("nodeStages: name is only used by nodeServicePipeline()");
+  }
+  if (options.artifactPath !== undefined && !buildEnabled) {
+    throw new Error("nodeStages: artifactPath is set but build is disabled — nothing would be produced");
+  }
+  if (options.cache === true && !installEnabled) {
+    throw new Error("nodeStages: cache is enabled but install is disabled — there is nothing to cache");
+  }
   const baseNeeds = installEnabled ? ["install"] : [];
   const container = options.nodeVersion !== undefined ? `node:${options.nodeVersion}` : undefined;
   /** Pin a stage's options to the configured Node container, if any. */
@@ -125,13 +141,10 @@ export function nodeStages(options: NodePipelineOptions = {}): StageDefinition[]
         withContainer({
           id: "install",
           run: async () => {
-            let key: string | null = null;
-            if (useCache) {
-              key = `${pm}-deps-${await hashFiles(lockfile)}`;
-              await cache.restore("node_modules", { key });
-            }
+            const key = useCache ? `${pm}-deps-${await hashFiles(lockfile)}` : null;
+            if (key !== null) await cache.restore("node_modules", { key });
             await runToggle(options.install, INSTALL_ARGV[pm]);
-            if (useCache && key !== null) await cache.save("node_modules", { key });
+            if (key !== null) await cache.save("node_modules", { key });
           },
         }),
       ),
@@ -172,7 +185,6 @@ export function nodeStages(options: NodePipelineOptions = {}): StageDefinition[]
 
   if (enabled(options.audit, false)) addStage("Audit", "audit", options.audit, [pm, "audit"]);
 
-  const buildEnabled = enabled(options.build, true);
   if (buildEnabled) {
     const buildNeeds = checks.length > 0 ? checks : baseNeeds;
     stages.push(
@@ -220,5 +232,6 @@ export function nodeStages(options: NodePipelineOptions = {}): StageDefinition[]
 
 /** A complete Node.js service pipeline built from {@link nodeStages}. */
 export function nodeServicePipeline(options: NodePipelineOptions = {}): PipelineDefinition {
-  return pipeline({ name: options.name ?? "node-service", stages: nodeStages(options) });
+  const { name, ...rest } = options;
+  return pipeline({ name: name ?? "node-service", stages: nodeStages(rest) });
 }

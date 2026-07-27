@@ -38,8 +38,30 @@ describe("dockerStages", () => {
   });
 
   it("dockerBuild returns just the build stage", async () => {
-    const plan = await buildExecutionPlan(pipeline({ name: "d", stages: [dockerBuild({ image: "x", push: true })] }));
+    const plan = await buildExecutionPlan(pipeline({ name: "d", stages: [dockerBuild({ image: "x" })] }));
     expect(plan.stages.map((s) => s.id)).toEqual(["docker-build"]);
+  });
+
+  it("dockerBuild rejects push/login instead of silently dropping them", () => {
+    expect(() => dockerBuild({ image: "x", push: true } as never)).toThrow(/push\/login are not supported/);
+    expect(() => dockerBuild({ image: "x", login: true } as never)).toThrow(/push\/login are not supported/);
+  });
+
+  it("dockerBuild still loads a buildx image locally", async () => {
+    const plan = await buildExecutionPlan(pipeline({ name: "d", stages: [dockerBuild({ image: "x", buildx: true })] }));
+    expect(cmd(plan.stages[0]!)).toContain("--load");
+  });
+
+  it("gives the login stage the caller's needs so it cannot race them", async () => {
+    const plan = await buildExecutionPlan(
+      pipeline({
+        name: "d",
+        stages: [stage("Install", () => {}), ...dockerStages({ image: "x", login: true, needs: ["install"] })],
+      }),
+    );
+    expect(plan.stages.find((s) => s.id === "docker-login")!.needs).toEqual(["install"]);
+    expect(plan.stages.find((s) => s.id === "docker-build")!.needs).toEqual(["docker-login"]);
+    expect(validateExecutionPlan(plan).ok).toBe(true);
   });
 
   it("respects custom needs on the build stage", async () => {

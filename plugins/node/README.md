@@ -75,3 +75,17 @@ The Publish stage binds a credential (default id `npm-token`) as `NPM_TOKEN`.
 Auth follows the usual CI convention: a repo `.npmrc` containing
 `//registry.npmjs.org/:_authToken=${NPM_TOKEN}`. Credentials are resolved by the
 server/worker — the local `flow run` does not inject them.
+
+## Combinations that are rejected
+
+An option this configuration cannot honor throws at plan time rather than silently doing nothing. Only an explicitly passed value counts — a default the config can't use is just narrowed.
+
+| Passed | Why it throws |
+| --- | --- |
+| `artifactPath` with `build: false` | nothing would be produced |
+| `cache: true` with `install: false` | there is nothing to cache |
+| `name` to `nodeStages()` | only `nodeServicePipeline()` uses it |
+
+`nodeStages({ install: false })` is fine — `cache` defaults to `true`, so that pairing is not a contradiction.
+
+Note that `publish` runs `npm publish` regardless of `packageManager`.

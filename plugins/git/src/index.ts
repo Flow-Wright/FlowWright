@@ -44,7 +44,9 @@ async function runCheckout(url: string, opts: CheckoutOptions, env?: Record<stri
   clone.push("--", url, dir);
   await sh(clone, shOpts);
   if (opts.fetchTags === true) await sh(["git", "-C", dir, "fetch", "--tags"], shOpts);
-  if (opts.ref !== undefined) await sh(["git", "-C", dir, "checkout", opts.ref]);
+  // shOpts carries GIT_SSH_COMMAND when a credential is bound — a ref that needs a
+  // fetch, or a submodule update, has to go over the same authenticated transport.
+  if (opts.ref !== undefined) await sh(["git", "-C", dir, "checkout", opts.ref], shOpts);
 }
 
 /** Check out a ref in the current git working tree. */

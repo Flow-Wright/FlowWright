@@ -90,3 +90,14 @@ describe("plugin-git — checkoutStage", () => {
     expect(p.stages[1]!.needs).toEqual(["prep"]);
   });
 });
+
+describe("checkoutStage — credential env reaches every step", () => {
+  it("routes the ref checkout over the same authenticated transport", async () => {
+    const s = await recordStage(checkoutStage("git@x:r.git", { ref: "main", credential: "deploy-key" }));
+    const ssh = 'ssh -i "$GIT_SSH_KEY" -o IdentitiesOnly=yes';
+    // The clone and the checkout must both carry it — a ref that needs a fetch, or a
+    // private submodule, fails without it on the second step.
+    expect(s.steps[0]!.env["GIT_SSH_COMMAND"]).toBe(ssh);
+    expect(s.steps[1]!.env["GIT_SSH_COMMAND"]).toBe(ssh);
+  });
+});

@@ -95,10 +95,27 @@ async function runToggle(toggle: StageToggle | undefined, argv: string[], opts?:
  * checks, publish depends on build. Compose the list directly, or wrap it in
  * `group("py", pythonStages(...))` to namespace the ids.
  */
-export function pythonStages(options: PythonPipelineOptions = {}): StageDefinition[] {
+export function pythonStages(options: Omit<PythonPipelineOptions, "name"> = {}): StageDefinition[] {
   const pm = options.packageManager ?? "pip";
   const useCache = (options.cache ?? true) && pm !== "pip"; // pip has no in-project venv to cache
   const installEnabled = enabled(options.install, true);
+  const buildEnabled = enabled(options.build, false);
+
+  // See nodeStages: an option this configuration cannot honor throws rather than
+  // silently doing nothing. Only explicitly passed values count — `cache` defaults
+  // to true, so plain `pythonStages({ packageManager: "pip" })` must stay quiet.
+  if ((options as PythonPipelineOptions).name !== undefined) {
+    throw new Error("pythonStages: name is only used by pythonServicePipeline()");
+  }
+  if (options.artifactPath !== undefined && !buildEnabled) {
+    throw new Error("pythonStages: artifactPath is set but build is disabled — nothing would be produced");
+  }
+  if (options.cache === true && !installEnabled) {
+    throw new Error("pythonStages: cache is enabled but install is disabled — there is nothing to cache");
+  }
+  if (options.cache === true && pm === "pip") {
+    throw new Error("pythonStages: cache is enabled but pip has no in-project venv to cache");
+  }
   const baseNeeds = installEnabled ? ["install"] : [];
   // Poetry keeps its venv in the project (so `.venv` is cacheable and `run` finds it).
   const pmEnv: ShOptions | undefined = pm === "poetry" ? { env: { POETRY_VIRTUALENVS_IN_PROJECT: "true" } } : undefined;
@@ -113,13 +130,10 @@ export function pythonStages(options: PythonPipelineOptions = {}): StageDefiniti
       stage("Install", {
         id: "install",
         run: async () => {
-          let key: string | null = null;
-          if (useCache) {
-            key = `${pm}-deps-${await hashFiles(lockfile)}`;
-            await cache.restore(".venv", { key });
-          }
+          const key = useCache ? `${pm}-deps-${await hashFiles(lockfile)}` : null;
+          if (key !== null) await cache.restore(".venv", { key });
           await runToggle(options.install, INSTALL[pm], pmEnv);
-          if (useCache && key !== null) await cache.save(".venv", { key });
+          if (key !== null) await cache.save(".venv", { key });
         },
       }),
     );
@@ -137,9 +151,8 @@ export function pythonStages(options: PythonPipelineOptions = {}): StageDefiniti
   addTool("Typecheck", "typecheck", options.typecheck, false, ["mypy", "."]);
   addTool("Test", "test", options.test, true, ["pytest"]);
 
-  const artifactPath = options.artifactPath ?? "dist";
-  const buildEnabled = enabled(options.build, false);
   if (buildEnabled) {
+    const artifactPath = options.artifactPath ?? "dist";
     const buildNeeds = checks.length > 0 ? checks : baseNeeds;
     stages.push(
       stage("Build", {
@@ -176,5 +189,6 @@ export function pythonStages(options: PythonPipelineOptions = {}): StageDefiniti
 
 /** A complete Python service pipeline built from {@link pythonStages}. */
 export function pythonServicePipeline(options: PythonPipelineOptions = {}): PipelineDefinition {
-  return pipeline({ name: options.name ?? "python-service", stages: pythonStages(options) });
+  const { name, ...rest } = options;
+  return pipeline({ name: name ?? "python-service", stages: pythonStages(rest) });
 }

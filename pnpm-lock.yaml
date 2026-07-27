@@ -585,13 +585,14 @@ importers:
         version: 4.1.10(@types/node@26.1.1)(happy-dom@20.10.6)(vite@8.1.4(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.23.0)(yaml@2.9.0))
 
   plugins/std:
+    dependencies:
+      '@flowwright/plugin-git':
+        specifier: workspace:^
+        version: link:../git
     devDependencies:
       '@flowwright/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@flowwright/plugin-git':
-        specifier: workspace:*
-        version: link:../git
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

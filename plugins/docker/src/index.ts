@@ -81,6 +81,9 @@ export function dockerStages(options: DockerImageOptions): StageDefinition[] {
     stages.push(
       stage("Docker Login", {
         id: "docker-login",
+        // Login heads the chain, so it takes the caller's needs — otherwise it sits
+        // at the graph root and can run before whatever sets up its credentials.
+        ...(options.needs !== undefined ? { needs: options.needs } : {}),
         credentials: [{ id: login.credential ?? "docker-registry", as: "usernamePassword", usernameEnv: "DOCKER_USERNAME", passwordEnv: "DOCKER_PASSWORD" }],
         run: async () => {
           await sh.raw(`echo "$DOCKER_PASSWORD" | docker login --username "$DOCKER_USERNAME" --password-stdin${registry}`);
@@ -113,7 +116,8 @@ export function dockerStages(options: DockerImageOptions): StageDefinition[] {
 
   stages.push(
     stage("Docker Build", {
-      needs: [...(hasLogin ? ["docker-login"] : []), ...(options.needs ?? [])],
+      // Login already carries the caller's needs, so depending on it is enough.
+      needs: hasLogin ? ["docker-login"] : (options.needs ?? []),
       id: "docker-build",
       ...(digestFile !== null ? { produces: [digestFile] } : {}),
       run: async () => {
@@ -139,7 +143,19 @@ export function dockerStages(options: DockerImageOptions): StageDefinition[] {
   return stages;
 }
 
-/** Just the build stage, for composition. */
-export function dockerBuild(options: DockerImageOptions): StageDefinition {
+/**
+ * Just the build stage, for composition.
+ *
+ * `push` and `login` are not accepted: they exist to produce the other two stages,
+ * and silently dropping them would hand back a build that cannot publish — with
+ * buildx, `push` also changes the build argv itself. Use {@link dockerStages} when
+ * you need them. The runtime check backs up the type: `flow validate` executes
+ * `pipeline.ts` through tsx without typechecking it.
+ */
+export function dockerBuild(options: Omit<DockerImageOptions, "push" | "login">): StageDefinition {
+  const o = options as DockerImageOptions;
+  if (o.push !== undefined || o.login !== undefined) {
+    throw new Error("dockerBuild: push/login are not supported here — use dockerStages()");
+  }
   return dockerStages({ ...options, push: false, login: false }).find((s) => s.id === "docker-build")!;
 }

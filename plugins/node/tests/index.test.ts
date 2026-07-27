@@ -174,3 +174,24 @@ describe("nodeStages — group() composition", () => {
     expect(validateExecutionPlan(p).ok).toBe(true);
   });
 });
+
+describe("nodeStages — rejected option combinations", () => {
+  it("throws when an option cannot be honored", () => {
+    expect(() => nodeStages({ artifactPath: "dist", build: false })).toThrow(/artifactPath is set but build is disabled/);
+    expect(() => nodeStages({ cache: true, install: false })).toThrow(/cache is enabled but install is disabled/);
+    expect(() => nodeStages({ name: "x" } as never)).toThrow(/name is only used by nodeServicePipeline/);
+  });
+
+  it("stays quiet when the clash is only with a default", () => {
+    // cache defaults to true, so install:false alone is not a contradiction.
+    expect(() => nodeStages({ install: false })).not.toThrow();
+    expect(() => nodeStages({ cache: false, install: false })).not.toThrow();
+    expect(() => nodeStages({ build: false })).not.toThrow();
+    expect(() => nodeStages({})).not.toThrow();
+  });
+
+  it("nodeServicePipeline still accepts name", async () => {
+    const p = await plan({ name: "acme" });
+    expect(p.name).toBe("acme");
+  });
+});

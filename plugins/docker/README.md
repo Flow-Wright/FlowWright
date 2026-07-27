@@ -57,3 +57,9 @@ The login stage binds a username/password credential (default id `docker-registr
 as `DOCKER_USERNAME` / `DOCKER_PASSWORD` and runs `docker login --password-stdin`.
 Credentials are resolved by the server/worker — the local `flow run` does not inject
 them, so run `docker login` yourself when building locally.
+
+## `dockerBuild` does not take `push` or `login`
+
+Those options exist to produce the login and push stages, so a build-only helper cannot honor them — and under `buildx`, `push` changes the build argv itself, so dropping it would hand back an image that cannot be published. Passing either throws; use `dockerStages()` when you need them.
+
+`needs` is applied to whichever stage heads the chain: `docker-login` when `login` is set, otherwise `docker-build`.

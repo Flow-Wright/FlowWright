@@ -15,8 +15,9 @@ export async function archiveArtifacts(paths: string | string[]): Promise<void> 
   }
 }
 
-/** Options for {@link archiveStage}: the usual stage knobs. */
-export interface ArchiveStageOptions extends Omit<StageOptions, "run" | "produces"> {}
+/** Options for {@link archiveStage}: the usual stage knobs, minus the two this
+ *  helper owns — `run` is the archive itself and `produces` is recorded by it. */
+export type ArchiveStageOptions = Omit<StageOptions, "run" | "produces">;
 
 /** A ready-made "collect the outputs" stage — typically `needs` the build stage. */
 export function archiveStage(name: string, paths: string | string[], opts: ArchiveStageOptions = {}): StageDefinition {

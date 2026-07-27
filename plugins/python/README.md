@@ -72,3 +72,16 @@ The Publish stage binds a PyPI-token credential (default id `pypi-token`) to the
 tool's token env var — `TWINE_PASSWORD` (pip/twine), `UV_PUBLISH_TOKEN` (uv), or
 `POETRY_PYPI_TOKEN_PYPI` (poetry). Credentials are resolved by the server/worker —
 the local `flow run` does not inject them.
+
+## Combinations that are rejected
+
+An option this configuration cannot honor throws at plan time rather than silently doing nothing. Only an explicitly passed value counts.
+
+| Passed | Why it throws |
+| --- | --- |
+| `artifactPath` with `build` off | nothing would be produced — and `build` defaults to `false` |
+| `cache: true` with `install: false` | there is nothing to cache |
+| `cache: true` with `packageManager: "pip"` | pip has no in-project venv to cache |
+| `name` to `pythonStages()` | only `pythonServicePipeline()` uses it |
+
+`pythonStages({ packageManager: "pip" })` is fine — `cache` defaults to `true`, and a default the config can't use is narrowed silently.

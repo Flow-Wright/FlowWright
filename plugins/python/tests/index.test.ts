@@ -105,3 +105,28 @@ describe("pythonStages — group() composition", () => {
     expect(validateExecutionPlan(p).ok).toBe(true);
   });
 });
+
+describe("pythonStages — rejected option combinations", () => {
+  it("throws when an option cannot be honored", () => {
+    expect(() => pythonStages({ artifactPath: "out" })).toThrow(/artifactPath is set but build is disabled/);
+    expect(() => pythonStages({ cache: true, install: false })).toThrow(/cache is enabled but install is disabled/);
+    expect(() => pythonStages({ packageManager: "pip", cache: true })).toThrow(/pip has no in-project venv/);
+    expect(() => pythonStages({ name: "x" } as never)).toThrow(/name is only used by pythonServicePipeline/);
+  });
+
+  it("stays quiet when the clash is only with a default", async () => {
+    // The defaults trap: cache defaults to true and build defaults to false, so
+    // neither plain pip nor a bare call is a contradiction.
+    expect(() => pythonStages({ packageManager: "pip" })).not.toThrow();
+    expect(() => pythonStages({})).not.toThrow();
+    expect(() => pythonStages({ packageManager: "pip", cache: false })).not.toThrow();
+
+    const p = await buildExecutionPlan(pipeline({ name: "p", stages: pythonStages({ packageManager: "pip" }) }));
+    expect(byId(p.stages, "install").cacheKeys).toEqual([]);
+  });
+
+  it("pythonServicePipeline still accepts name", async () => {
+    const p = await buildExecutionPlan(pythonServicePipeline({ name: "acme" }));
+    expect(p.name).toBe("acme");
+  });
+});

@@ -1,7 +1,7 @@
 {
   "name": "@flowwright/plugin-std",
   "version": "0.1.0",
-  "description": "FlowWright shared library — standard reusable steps (cleanWs, deleteDir, checkout, writeFile, stash).",
+  "description": "FlowWright shared library \u2014 standard reusable steps (cleanWs, deleteDir, checkout, writeFile, stash).",
   "type": "module",
   "license": "MIT",
   "files": [
@@ -23,7 +23,6 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@flowwright/plugin-git": "workspace:*",
     "@flowwright/core": "workspace:*",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
@@ -38,7 +37,9 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@flowwright/core": "workspace:^",
+    "@flowwright/core": "workspace:^"
+  },
+  "dependencies": {
     "@flowwright/plugin-git": "workspace:^"
   },
   "author": "FlowWright",
