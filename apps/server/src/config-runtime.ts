@@ -54,6 +54,14 @@ function restartRequiredFields(file: ServerConfigFile | null): string[] {
   if (file.security?.secretKey !== undefined) out.push("security.secretKey");
   if (file.security?.webhookSecret !== undefined) out.push("security.webhookSecret");
   if (file.security?.metricsToken !== undefined) out.push("security.metricsToken");
+  // Reconciled at boot only (see the server's main.ts) — reload does not rebuild
+  // the SMTP transport or the outbound context under live traffic. Reporting them
+  // is the honest minimum: otherwise reload answers "nothing needs a restart"
+  // while silently having applied none of it.
+  if (file.notifications?.email !== undefined) out.push("notifications.email");
+  if (file.infra?.outboundProxy !== undefined) out.push("infra.outboundProxy");
+  if (file.database !== undefined) out.push("database");
+  if (file.artifacts !== undefined) out.push("artifacts");
   return out;
 }
 

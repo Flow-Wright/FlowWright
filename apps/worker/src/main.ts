@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { openStore } from "@flowwright/store-postgres";
 import { openArtifactStore, openCacheStore, openLogStore, proxyRequestHandler } from "@flowwright/store-s3";
 import { createOutboundContext } from "@flowwright/outbound-network";
-import { buildCredentialProviderRegistry, configFilePath, withNotificationOutbox, createDefaultProviderRegistry, createWorkerPool, createLogger, loadSecretKey, loadWorkerConfigFile, resolveEffectiveProxy, resolveWorkerProxy, resolveSecretRef, type CheckoutMinter } from "@flowwright/control-plane";
+import { buildCredentialProviderRegistry, configFilePath, withNotificationOutbox, createDefaultProviderRegistry, createWorkerPool, createLogger, loadSecretKey, loadWorkerConfigFile, parsePolicy, resolveEffectiveProxy, resolveWorkerProxy, resolveSecretRef, type CheckoutMinter } from "@flowwright/control-plane";
 import type { Policy } from "@flowwright/core";
 import { mergeWorkerConfigFile, parseWorkerConfig } from "./config.js";
 import { setUpDocker } from "./docker-setup.js";
@@ -88,20 +88,35 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  // A policy is a security control, so it is validated rather than cast: a
+  // misspelled rule that parsed and enforced nothing is worse than no policy,
+  // because the operator believes they are covered.
   let policy: Policy = {};
+  let rawPolicy: unknown;
   if (config.inlinePolicy !== undefined) {
-    policy = config.inlinePolicy as Policy;
+    rawPolicy = config.inlinePolicy;
   } else if (config.policyFile !== undefined) {
     if (!existsSync(config.policyFile)) {
       logger.error("policy-missing", { policyFile: config.policyFile });
       process.exit(1);
     }
     try {
-      policy = JSON.parse(readFileSync(config.policyFile, "utf8")) as Policy;
+      rawPolicy = JSON.parse(readFileSync(config.policyFile, "utf8"));
     } catch (err) {
       logger.error("policy-invalid", { msg: err instanceof Error ? err.message : String(err) });
       process.exit(1);
     }
+  }
+  if (rawPolicy !== undefined) {
+    const parsed = parsePolicy(rawPolicy);
+    if (!parsed.ok) {
+      logger.error("policy-invalid", { msg: parsed.error.error, ...(config.policyFile !== undefined ? { policyFile: config.policyFile } : {}) });
+      process.exit(1);
+    }
+    // Validated above; the cast is only `exactOptionalPropertyTypes` variance —
+    // zod infers `field?: T | undefined` where `Policy` has `field?: T`, and an
+    // absent key stays absent in zod's output rather than becoming `undefined`.
+    policy = parsed.value as Policy;
   }
 
   const store = withNotificationOutbox(

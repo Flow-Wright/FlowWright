@@ -52,6 +52,12 @@ export class AdminController {
   async backup(@CurrentPrincipal() principal: Principal | null, @Res() reply: FastifyReply): Promise<void> {
     reply.hijack();
     await recordAudit({ ...this.ctx, actor: actorOf(principal) }, "backup.create", "database");
-    void serveBackup(reply.raw, this.store).catch(() => reply.raw.end());
+    // serveBackup answers its own failures (501 for a store with no in-process
+    // snapshot). This is the last resort: without the headersSent guard it ends
+    // the response with no status at all, which reads as a truncated download.
+    void serveBackup(reply.raw, this.store).catch(() => {
+      if (!reply.raw.headersSent) reply.raw.writeHead(500, { "content-type": "application/json" });
+      reply.raw.end();
+    });
   }
 }

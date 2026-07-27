@@ -1579,8 +1579,11 @@ export async function openPostgresStore(config: string | PoolConfig): Promise<Ru
       return (await rows(`SELECT * FROM audit ${clause} ORDER BY seq DESC LIMIT $${args.length}`, args)).map(toAudit);
     },
     async backup() {
-      // No in-process snapshot like SQLite's VACUUM INTO; use pg_dump.
-      throw new Error("postgres store backups require pg_dump or pg_basebackup");
+      // No in-process snapshot like SQLite's VACUUM INTO. This message is what
+      // the operator sees from GET /api/admin/backup, so make it actionable.
+      throw new Error(
+        "this endpoint snapshots the local SQLite store only; on PostgreSQL back up with pg_dump or pg_basebackup (and your artifact bucket separately)",
+      );
     },
     async close() {
       await pool.end();

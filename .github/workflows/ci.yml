@@ -67,6 +67,13 @@ jobs:
       - name: validate compose file
         run: docker compose config -q
 
+      # The image runs unprivileged. A regression here is invisible to every
+      # other step — a root container passes them all.
+      - name: image runs as the non-root node user
+        run: |
+          user=$(docker inspect --format '{{.Config.User}}' flowwrightdev/flowwright:latest)
+          [ "$user" = "node" ] || { echo "expected USER node, got '${user:-root}'"; exit 1; }
+
       - name: start server + worker
         run: docker compose up -d
 
@@ -110,6 +117,28 @@ jobs:
             sleep 2
           done
           echo "worker did not start"; docker compose logs worker; exit 1
+
+      # Every other step starts from a fresh volume, which Docker initialises
+      # node-owned from the image — so the one case that actually breaks on
+      # upgrade, a root-owned volume from a pre-0.1.2 image, is never exercised.
+      # Assert it fails loudly and that the documented chown is the whole fix.
+      - name: a pre-existing root-owned volume fails loudly and recovers
+        run: |
+          docker compose down -v
+          docker volume create fw-legacy
+          docker run --rm -u 0:0 -v fw-legacy:/data flowwrightdev/flowwright:latest \
+            -e 'require("fs").mkdirSync("/data/.flowwright",{recursive:true})'
+          if docker run --rm -v fw-legacy:/data flowwrightdev/flowwright:latest >/dev/null 2>&1; then
+            echo "server started on a root-owned volume — it is writing somewhere it shouldn't"; exit 1
+          fi
+          docker run --rm -v fw-legacy:/data alpine chown -R 1000:1000 /data
+          docker run -d --name fwlegacy -p 4318:4317 -v fw-legacy:/data flowwrightdev/flowwright:latest
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:4318/healthz >/dev/null && ok=1 && break
+            sleep 2
+          done
+          docker rm -f fwlegacy; docker volume rm fw-legacy
+          [ -n "$ok" ] || { echo "documented chown did not recover the volume"; exit 1; }
 
       - name: cleanup
         if: always()

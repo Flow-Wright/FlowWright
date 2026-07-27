@@ -63,8 +63,6 @@ describe("config file (config-as-code)", () => {
         "  projects:",
         "    - name: web",
         "      repo: github.com/acme/web",
-        "      secrets:",
-        "        NPM_TOKEN: { fromEnv: NPM }",
         "  users:",
         "    - name: ezequiel",
         "      role: admin",
@@ -116,5 +114,41 @@ describe("config file (config-as-code)", () => {
     expect(res.status).toBe(400);
     // Server still answers afterwards.
     expect((await get("/api/config")).runtime).toBeDefined();
+  });
+
+  it("rejects a reload whose file has a typo'd key, naming the key", async () => {
+    const path = join(dir, "flowwright.server.yaml");
+    await writeFile(path, "operational:\n  logLevel: info\n");
+    await boot(path);
+
+    await writeFile(path, "operational:\n  logLevel: info\n  retention:\n    maxAgeDay: 30\n");
+    const res = await fetch(`${base}/api/admin/reload`, { method: "POST", headers: { authorization: "Bearer admintok" } });
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(await res.json())).toContain("operational.retention.maxAgeDay");
+    // The typo did not take the running server down, and nothing was applied.
+    expect((await get("/api/config")).runtime).toBeDefined();
+  });
+
+  it("reports boot-only sections as restart-required rather than claiming it applied them", async () => {
+    const path = join(dir, "flowwright.server.yaml");
+    await writeFile(
+      path,
+      [
+        "operational:",
+        "  logLevel: debug",
+        "notifications:",
+        "  email:",
+        "    host: smtp.example.com",
+        "    from: ci@example.com",
+        "    externalBaseUrl: https://ci.example.com",
+        "",
+      ].join("\n"),
+    );
+    await boot(path);
+
+    const result = await host!.reload();
+    expect(result.ok).toBe(true);
+    // Reload does not rebuild the SMTP transport; saying so is the whole point.
+    expect(result.restartRequired).toContain("notifications.email");
   });
 });

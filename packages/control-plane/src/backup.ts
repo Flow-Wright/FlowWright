@@ -14,7 +14,16 @@ import type { RunStore } from "@flowwright/runtime";
 
 export async function serveBackup(res: ServerResponse, store: RunStore): Promise<void> {
   const tmp = join(tmpdir(), `fw-backup-${randomBytes(8).toString("hex")}.db`);
-  store.backup(tmp);
+  // Awaited: a store with no in-process snapshot (PostgreSQL) rejects here, and
+  // an unobserved rejection takes the process down — after the 200 below has
+  // already gone out, so the caller downloads a zero-byte file that looks real.
+  try {
+    await store.backup(tmp);
+  } catch (err) {
+    res.writeHead(501, { "content-type": "application/json", "cache-control": "no-cache" });
+    res.end(JSON.stringify({ error: err instanceof Error ? err.message : "backup failed" }));
+    return;
+  }
   res.writeHead(200, {
     "content-type": "application/octet-stream",
     "content-disposition": `attachment; filename="flowwright-backup.db"`,

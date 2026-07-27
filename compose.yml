@@ -14,6 +14,18 @@
 # Images are published for linux/amd64 and linux/arm64. Pin a version with
 # FLOWWRIGHT_VERSION=0.1.0 docker compose up -d, or run a local build with
 # `docker build -t flowwrightdev/flowwright:latest .` first.
+#
+# The containers run as uid 1000 (non-root). A `data` volume created by an older,
+# root-running image is root-owned and must be chowned once before upgrading:
+#
+#   docker compose down
+#   docker volume ls                                  # find the real name
+#   docker run --rm -v flowwright_data:/data alpine chown -R 1000:1000 /data
+#   docker compose up -d
+#
+# Compose prefixes volume names with the project (directory) name, so it is
+# `<project>_data`, not `data`. Both services must run as the same uid — a root
+# worker plus a non-root server means GC can't unlink run directories.
 services:
   flowwright:
     image: flowwrightdev/flowwright:${FLOWWRIGHT_VERSION:-latest}
@@ -31,6 +43,8 @@ services:
       # volume. The worker service must use the SAME value.
       # FW_SECRET_KEY: "change-me-64-hex"
       FW_WORKERS: "0"
+    # Escape hatch for an un-migrated, root-owned volume. Set it on BOTH services.
+    # user: "0:0"
     command: ["/app/apps/server/dist/main.js"]
     restart: unless-stopped
 
@@ -43,6 +57,11 @@ services:
       - data:/data
     environment:
       FW_CONCURRENCY: "2"
+    # The image's healthcheck probes /healthz; the worker serves no HTTP, so it
+    # would report unhealthy forever.
+    healthcheck:
+      disable: true
+    # user: "0:0"
     command: ["/app/apps/worker/dist/main.js"]
     restart: unless-stopped
 

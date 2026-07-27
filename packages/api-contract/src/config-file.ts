@@ -214,7 +214,9 @@ export const ServerConfigFileSchema = z.object({
       secretKey: SecretRefSchema.optional(),
       webhookSecret: SecretRefSchema.optional(),
       metricsToken: SecretRefSchema.optional(),
-      credentialProviders: CredentialProvidersSchema.optional(),
+      // No `credentialProviders` here: credentials are resolved by the worker,
+      // just-in-time before the declaring stage. Declare providers in
+      // `flowwright.worker.yaml` instead.
     })
     .optional(),
   operational: OperationalConfigSchema.optional(),
@@ -269,7 +271,9 @@ export const ServerConfigFileSchema = z.object({
         .optional(),
     })
     .optional(),
-});
+  // Strict at the root so a consumer calling the schema directly still gets the
+  // top-level case; nesting is covered by `droppedKeys` in the parse helpers.
+}).strict();
 export type ServerConfigFile = z.infer<typeof ServerConfigFileSchema>;
 export type EmailChannelConfig = NonNullable<NonNullable<ServerConfigFile["notifications"]>["email"]>;
 
@@ -380,29 +384,97 @@ export const WorkerConfigFileSchema = z.object({
    * (the App key stays on the server); authoritative over `FW_SERVER_URL`. Without
    * it (or a worker identity) provider-triggered runs clone the branch tip tokenless. */
   server: z.object({ url: z.string().url() }).optional(),
-});
+}).strict();
 export type WorkerConfigFile = z.infer<typeof WorkerConfigFileSchema>;
 
-/** First-issue error string with a dotted field path, mirroring `parse*Request`. */
+/** Error string with dotted field paths, mirroring `parse*Request`. Reports up to
+ *  five issues: an operator fixing a config wants every typo at once, but a
+ *  forty-line error line helps nobody. Stays one line — it is written to stderr at
+ *  boot and returned as an error body from `POST /api/admin/reload`. */
 function zodConfigError(error: z.ZodError): string {
-  const issue = error.issues[0];
-  if (issue === undefined) return "invalid config";
-  const path = issue.path.map(String).join(".");
-  return path === "" ? issue.message : `${path}: ${issue.message}`;
+  if (error.issues.length === 0) return "invalid config";
+  return error.issues
+    .slice(0, 5)
+    .map((i) => {
+      const path = i.path.map(String).join(".");
+      return path === "" ? i.message : `${path}: ${i.message}`;
+    })
+    .join("; ");
+}
+
+/**
+ * The worker's policy rules. Mirrors `Policy` in `@flowwright/core` — kept here
+ * because api-contract is the IO-free schema layer and core must stay free of
+ * zod. A policy is a security control: a misspelled rule that parsed and then
+ * enforced nothing would be worse than no policy at all, so unknown keys are
+ * rejected like everywhere else in this file.
+ */
+export const PolicySchema = z
+  .object({
+    requireStages: z.array(z.string()).optional(),
+    forbidStages: z.array(z.string()).optional(),
+    forbidCommands: z.array(z.string()).optional(),
+    forbidShell: z.boolean().optional(),
+    allowedContainers: z.array(z.string()).optional(),
+    requireDigestPinnedImages: z.boolean().optional(),
+    allowedLabels: z.array(z.string()).optional(),
+    allowedCapabilities: z.array(z.string()).optional(),
+    requireLabels: z.array(z.string()).optional(),
+    requireDockerForContainers: z.boolean().optional(),
+    productionLabels: z.array(z.string()).optional(),
+    productionBranches: z.array(z.string()).optional(),
+    productionTags: z.array(z.string()).optional(),
+  })
+  .strict();
+export type PolicyFile = z.infer<typeof PolicySchema>;
+
+/** Validate a policy from an inline config block or a `policyFile`. */
+export function parsePolicy(raw: unknown): Result<PolicyFile> {
+  return parseConfigFile(PolicySchema, raw, "policy must be a mapping");
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/**
+ * Keys present in the source document that the schema discarded — the typo
+ * detector. Zod strips unknown keys silently, so a misspelled `secuirty:` or
+ * `retention.maxAgeDay` would boot clean and do nothing. Diffing input against
+ * output catches them at every depth, without marking twenty-odd sub-schemas
+ * strict and without the next one added quietly opting out.
+ *
+ * One-directional (raw → parsed), so keys the schema *adds* — defaults like
+ * `notifications.email.port` — are invisible to it, and `z.record` fields
+ * (`scheduling.poolQuotas`) appear on both sides and are never flagged.
+ */
+function droppedKeys(raw: unknown, parsed: unknown, path: string[] = [], out: string[] = []): string[] {
+  if (Array.isArray(raw) && Array.isArray(parsed)) {
+    for (let i = 0; i < raw.length; i++) droppedKeys(raw[i], parsed[i], [...path, String(i)], out);
+  } else if (isPlainObject(raw) && isPlainObject(parsed)) {
+    for (const key of Object.keys(raw)) {
+      if (!(key in parsed)) out.push([...path, key].join("."));
+      else droppedKeys(raw[key], parsed[key], [...path, key], out);
+    }
+  }
+  return out;
+}
+
+function parseConfigFile<T>(schema: z.ZodType<T>, raw: unknown, notMapping = "config file must be a mapping"): Result<T> {
+  if (typeof raw !== "object" || raw === null) return fail(notMapping);
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) return fail(zodConfigError(parsed.error));
+  const unknown = droppedKeys(raw, parsed.data);
+  if (unknown.length > 0) return fail(`unknown config key(s): ${unknown.join(", ")}`);
+  return ok(parsed.data);
 }
 
 export function parseServerConfigFile(raw: unknown): Result<ServerConfigFile> {
-  if (typeof raw !== "object" || raw === null) return fail("config file must be a mapping");
-  const parsed = ServerConfigFileSchema.safeParse(raw);
-  if (!parsed.success) return fail(zodConfigError(parsed.error));
-  return ok(parsed.data);
+  return parseConfigFile(ServerConfigFileSchema, raw);
 }
 
 export function parseWorkerConfigFile(raw: unknown): Result<WorkerConfigFile> {
-  if (typeof raw !== "object" || raw === null) return fail("config file must be a mapping");
-  const parsed = WorkerConfigFileSchema.safeParse(raw);
-  if (!parsed.success) return fail(zodConfigError(parsed.error));
-  return ok(parsed.data);
+  return parseConfigFile(WorkerConfigFileSchema, raw);
 }
 
 /** Normalize a file's `operational` section into the `PATCH /api/config` request

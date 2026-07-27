@@ -38,10 +38,30 @@ The default command runs the server. Override it to run a worker instead:
 # server (default)
 $ docker run -d -p 4317:4317 -v flowwright-data:/data flowwrightdev/flowwright
 
-# worker
-$ docker run -d -v flowwright-data:/data \
+# worker — no HTTP server, so the image's healthcheck can't apply to it
+$ docker run -d -v flowwright-data:/data --no-healthcheck \
     flowwrightdev/flowwright /app/apps/worker/dist/main.js
 ```
+
+## Running as non-root
+
+The container runs as uid 1000 (`node`), not root. A **new** volume works with no
+setup — Docker initialises an empty volume from the image, ownership included.
+
+A volume created by an earlier, root-running image needs a one-time chown before
+you upgrade, or the server exits with `unable to open database file`:
+
+```console
+$ docker compose down                    # or: docker stop <container>
+$ docker volume ls                       # compose prefixes it: <project>_data
+$ docker run --rm -v flowwright_data:/data alpine chown -R 1000:1000 /data
+$ docker compose up -d
+```
+
+For a bind mount, `sudo chown -R 1000:1000 ./your-data-dir` on the host. If you
+need to defer the migration, `--user 0:0` (or `user: "0:0"` in compose) restores
+the old behaviour — set it on the server **and** every worker, since a root worker
+plus a non-root server leaves run directories the server can't clean up.
 
 ## Docker Compose
 

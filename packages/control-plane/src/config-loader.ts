@@ -27,7 +27,8 @@ import {
 
 // Re-export the config-file contract types so app hosts (server/worker) can import
 // them from @flowwright/control-plane without taking a direct dependency on api-contract.
-export type { SecretRef, ServerConfigFile, WorkerConfigFile } from "@flowwright/api-contract";
+export type { SecretRef, ServerConfigFile, WorkerConfigFile, PolicyFile } from "@flowwright/api-contract";
+export { parsePolicy } from "@flowwright/api-contract";
 
 /** Resolve the config-file path: `FW_CONFIG_FILE` (abs or cwd-relative) wins,
  * else `<dataDir>/<defaultName>`. */

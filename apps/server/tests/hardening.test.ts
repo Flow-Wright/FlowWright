@@ -66,6 +66,28 @@ describe("database backup", () => {
       restored.close();
     }
   });
+
+  it("answers 501 when the store has no in-process snapshot, without a zero-byte 200", async () => {
+    // The PostgreSQL store rejects here. This used to be an unawaited promise: the
+    // 200 and the attachment header had already gone out, so the caller downloaded
+    // an empty file that looked like a backup — and the rejection went unhandled.
+    const rejects = new Proxy(store, {
+      get: (t, k) => (k === "backup" ? () => Promise.reject(new Error("use pg_dump or pg_basebackup")) : Reflect.get(t, k)),
+    }) as RunStore;
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown): void => void unhandled.push(e);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      srv = await startTestServer({ store: rejects, logsRoot: join(dir, "runs") });
+      const res = await fetch(`${srv.base}/api/admin/backup`);
+      expect(res.status).toBe(501);
+      expect(JSON.stringify(await res.json())).toContain("pg_dump");
+      await new Promise((r) => setImmediate(r));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
 });
 
 describe("recovery: worker loss does not lose or duplicate a run", () => {
