@@ -15,12 +15,9 @@ export interface EventLogOptions {
   runId: string;
   /** Identity of the executing worker, if any. */
   workerId?: string;
-  /** Clock for events that carry no `at` (e.g. step.output). */
-  now?: () => number;
 }
 
 export function createEventLogSubscriber(opts: EventLogOptions): (event: ExecEvent) => void {
-  const now = opts.now ?? (() => Date.now());
   // Serialize appends into a per-run chain. `appendRunEvent` derives the next
   // sequence as `MAX(sequence)+1`; on an async store (Postgres) two events
   // emitted in the same tick would otherwise both read the same MAX and collide
@@ -29,12 +26,11 @@ export function createEventLogSubscriber(opts: EventLogOptions): (event: ExecEve
   // the listener stays fire-and-forget (a write failure never fails the run).
   let tail: Promise<void> = Promise.resolve();
   return (e) => {
-    const emittedAt = typeof (e as { at?: number }).at === "number" ? (e as { at: number }).at : now();
     tail = tail.then(() =>
       opts.store.appendRunEvent({
         runId: opts.runId,
         type: e.type,
-        emittedAt,
+        emittedAt: e.at,
         ...(opts.workerId !== undefined ? { workerId: opts.workerId } : {}),
         payload: e,
       }),

@@ -82,8 +82,20 @@ export function createHistorySubscriber(opts: HistoryOptions): (event: ExecEvent
           ),
         );
         return;
-      default:
+      // History records the run and its stages; per-step and cache/stash events
+      // are the event log's job, not this subscriber's. Listed explicitly so a
+      // new ExecEvent variant has to be triaged here rather than vanishing.
+      case "step.started":
+      case "step.finished":
+      case "cache.restored":
+      case "cache.saved":
+      case "stash.saved":
+      case "stash.restored":
         return;
+      default: {
+        const never: never = e;
+        return never;
+      }
     }
   };
 

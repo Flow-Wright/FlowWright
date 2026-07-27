@@ -376,6 +376,16 @@ export async function explainCommand(file: string, io: Io): Promise<number> {
     return 1;
   }
 
+  // Validate before rendering anything. A cyclic plan still topo-sorts (the sort
+  // falls back to source order), so explaining it would print a confident
+  // execution order the runtime will never produce — and `--json` would pipe
+  // unchecked IR downstream.
+  const validation = validateExecutionPlan(plan);
+  if (!validation.ok) {
+    printErrors(validation.errors, io);
+    return 1;
+  }
+
   // The plan is already the JSON IR the runtime and workers consume — hand it over
   // as-is rather than inventing a second shape.
   if (io.json) {
@@ -404,6 +414,10 @@ export async function explainCommand(file: string, io: Io): Promise<number> {
     if (stage.stashes && stage.stashes.length > 0) {
       io.out(`      ${c.dim(`⇄ ${stage.stashes.map((s) => `${s.op} ${s.name}`).join(", ")}`)}\n`);
     }
+    if (stage.cacheKeys.length > 0) {
+      io.out(`      ${c.dim(`↺ ${stage.cacheKeys.map((k) => `${k.op} ${k.path}`).join(", ")}`)}\n`);
+    }
+    if (stage.continueOnError) io.out(`      ${c.dim("⚠ continueOnError: a failure here does not fail the run")}\n`);
   }
   if (plan.post !== undefined) {
     io.out(`\n  ${c.bold("post")} ${c.dim("(runs after the pipeline)")}\n`);

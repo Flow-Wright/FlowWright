@@ -357,7 +357,7 @@ export function createWorkerPool(opts: WorkerPoolOptions): WorkerPool {
         // Durable terminal marker so the event log (and any reconnecting client)
         // reflects the cancellation; runProject threw before emitting run.finished.
         try {
-          await opts.store.appendRunEvent({ runId, type: "run.finished", emittedAt: now(), workerId, payload: { type: "run.finished", status: "cancelled", exitCode: 130, durationMs: 0, at: now() } });
+          await opts.store.appendRunEvent({ runId, type: "run.finished", emittedAt: now(), workerId, payload: { type: "run.finished", status: "cancelled", exitCode: 130, durationMs: 0, at: now() } satisfies ExecEvent });
         } catch {
           /* best-effort */
         }

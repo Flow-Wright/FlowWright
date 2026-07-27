@@ -262,7 +262,7 @@ describe("createHistorySubscriber", () => {
     const events: ExecEvent[] = [
       { type: "run.started", plan, at: 100 },
       { type: "stage.started", stageId: "build", name: "Build", at: 101 },
-      { type: "step.output", stageId: "build", stepId: "build:0", stream: "stdout", chunk: "compiling\n" },
+      { type: "step.output", stageId: "build", stepId: "build:0", stream: "stdout", chunk: "compiling\n", at: 1 },
       { type: "stage.finished", stageId: "build", status: "success", durationMs: 5, attempts: 1, at: 106 },
       { type: "run.finished", status: "success", exitCode: 0, durationMs: 8, at: 108 },
     ];

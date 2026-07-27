@@ -146,8 +146,8 @@ export type IRStep = IRExecStep | IRShellStep | IRWriteStep;
  *  - `sshKey` — the private key is written to a temp file; `pathVar` holds its
  *    path, and `passphraseEnv` (if set) holds the passphrase.
  *
- * Binding hints only — never values, file contents, or resolved paths. The IR
- * stays at version 1 (this union grows additively).
+ * Binding hints only — never values, file contents, or resolved paths. Adding a
+ * kind here does not bump {@link IR_VERSION} (this union grows additively).
  */
 export type IRCredentialBinding =
   | { readonly kind: "env"; readonly name: string }

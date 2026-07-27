@@ -161,7 +161,8 @@ async function main(): Promise<number> {
     return 1;
   }
 
-  const color = values["no-color"] !== true && process.stdout.isTTY === true && process.env["NO_COLOR"] === undefined;
+  // NO_COLOR: any non-empty value disables color. Empty counts as unset, per the spec.
+  const color = values["no-color"] !== true && process.stdout.isTTY === true && (process.env["NO_COLOR"] ?? "") === "";
   const io: Io = {
     out: (s) => process.stdout.write(s),
     err: (s) => process.stderr.write(s),

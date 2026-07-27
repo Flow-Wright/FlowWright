@@ -8,6 +8,7 @@ import { runCommand, validateCommand, explainCommand, listCommand, logsCommand, 
 import type { Io } from "../src/io.js";
 
 const fixture = fileURLToPath(new URL("./fixtures/pipeline.ts", import.meta.url));
+const cyclicFixture = fileURLToPath(new URL("./fixtures/cyclic.pipeline.ts", import.meta.url));
 
 function mkIo(over: Partial<Io> = {}): { io: Io; out: () => string; err: () => string } {
   const outBuf: string[] = [];
@@ -38,6 +39,18 @@ describe("cli commands (e2e against a fixture pipeline.ts)", () => {
     expect(text).toContain("Pipeline: fixture");
     expect(text).toContain("greet");
     expect(text).toContain("-e");
+  });
+
+  it("explain refuses an invalid plan instead of printing an order that can never run", async () => {
+    const { io, err } = mkIo();
+    expect(await explainCommand(cyclicFixture, io)).toBe(1);
+    expect(err()).toContain("[cycle]");
+  });
+
+  it("explain --json refuses an invalid plan rather than piping unchecked IR", async () => {
+    const { io, out } = mkIo({ json: true });
+    expect(await explainCommand(cyclicFixture, io)).toBe(1);
+    expect(out()).toBe("");
   });
 
   it("run loads, executes, streams output, and exits 0", async () => {

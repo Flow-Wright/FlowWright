@@ -17,7 +17,7 @@ const successRun: ExecEvent[] = [
   { type: "run.started", plan, at: 0 },
   { type: "stage.started", stageId: "build", name: "Build", at: 1 },
   { type: "step.started", stageId: "build", stepId: "build:0", display: "pnpm build", at: 2 },
-  { type: "step.output", stageId: "build", stepId: "build:0", stream: "stdout", chunk: "ok\n" },
+  { type: "step.output", stageId: "build", stepId: "build:0", stream: "stdout", chunk: "ok\n", at: 2 },
   { type: "step.finished", stageId: "build", stepId: "build:0", status: "success", exitCode: 0, durationMs: 10, at: 3 },
   { type: "stage.finished", stageId: "build", status: "success", durationMs: 10, attempts: 1, at: 4 },
   { type: "run.finished", status: "success", exitCode: 0, durationMs: 12, at: 5 },

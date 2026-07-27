@@ -38,6 +38,12 @@ export function createRenderer(io: RenderIo): (event: ExecEvent) => void {
       case "cache.saved":
         io.out(`  ${c.dim(`⤓ cache saved: ${e.path}`)}\n`);
         return;
+      case "stash.saved":
+        io.out(`  ${c.dim(`⇄ stashed: ${e.name}`)}\n`);
+        return;
+      case "stash.restored":
+        io.out(`  ${c.dim(`⇄ unstashed ${e.hit ? "" : "(missing) "}${e.name}`)}\n`);
+        return;
       case "step.finished":
         if (e.status === "failed") failure = { stageId: e.stageId, display: lastDisplay, exitCode: e.exitCode };
         return;
@@ -53,6 +59,11 @@ export function createRenderer(io: RenderIo): (event: ExecEvent) => void {
       case "run.finished":
         renderRunFinished(io, c, e, failure);
         return;
+      default: {
+        // Exhaustiveness: a new ExecEvent variant must be handled here, not dropped.
+        const never: never = e;
+        return never;
+      }
     }
   };
 }
@@ -94,6 +105,12 @@ export function createGroupedRenderer(io: RenderIo): (event: ExecEvent) => void 
       case "cache.saved":
         push(e.stageId, `  ${c.dim(`⤓ cache saved: ${e.path}`)}\n`);
         return;
+      case "stash.saved":
+        push(e.stageId, `  ${c.dim(`⇄ stashed: ${e.name}`)}\n`);
+        return;
+      case "stash.restored":
+        push(e.stageId, `  ${c.dim(`⇄ unstashed ${e.hit ? "" : "(missing) "}${e.name}`)}\n`);
+        return;
       case "step.finished":
         if (e.status === "failed") failure = { stageId: e.stageId, display: commands.get(e.stageId) ?? "", exitCode: e.exitCode };
         return;
@@ -113,6 +130,11 @@ export function createGroupedRenderer(io: RenderIo): (event: ExecEvent) => void 
       case "run.finished":
         renderRunFinished(io, c, e, failure);
         return;
+      default: {
+        // Exhaustiveness: a new ExecEvent variant must be handled here, not dropped.
+        const never: never = e;
+        return never;
+      }
     }
   };
 }

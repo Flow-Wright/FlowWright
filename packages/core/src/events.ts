@@ -33,7 +33,11 @@ export type ExecEvent =
       readonly stageId: string;
       readonly status: StageStatus;
       readonly durationMs: number;
-      /** Total attempts including retries (>= 1). */
+      /**
+       * Attempts made, including retries. Normally `>= 1`; `0` when the stage
+       * failed before its first attempt — credential resolution or service
+       * startup — so no command ever ran.
+       */
       readonly attempts: number;
       readonly at: number;
     }
@@ -51,6 +55,7 @@ export type ExecEvent =
       readonly stepId: string;
       readonly stream: OutputStream;
       readonly chunk: string;
+      readonly at: number;
     }
   | {
       readonly type: "step.finished";

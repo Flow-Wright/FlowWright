@@ -340,7 +340,14 @@ async function runStage(stage: IRStage, parentSignal: AbortSignal, deps: StageDe
   // worse failure than an explicit one.
   let stageResources: StageResources | undefined;
   const emitServiceLine = (line: string): void =>
-    deps.emit({ type: "step.output", stageId: stage.id, stepId: `${stage.id}:services`, stream: "stderr", chunk: `${line}\n` });
+    deps.emit({
+      type: "step.output",
+      stageId: stage.id,
+      stepId: `${stage.id}:services`,
+      stream: "stderr",
+      chunk: `${line}\n`,
+      at: deps.now(),
+    });
   const hasServices = stage.services !== undefined && stage.services.length > 0;
   if (hasServices && deps.executor.prepareStage === undefined) {
     emitServiceLine(`stage declares services but the executor cannot run service containers (is Docker available?)`);
@@ -478,7 +485,8 @@ async function runSteps(stage: IRStage, signal: AbortSignal, deps: StageDeps): P
       signal,
       onOutput: (stream, chunk) => {
         const out = stamp(stream, chunk);
-        if (out !== "") deps.emit({ type: "step.output", stageId: stage.id, stepId: step.id, stream, chunk: out });
+        if (out !== "")
+          deps.emit({ type: "step.output", stageId: stage.id, stepId: step.id, stream, chunk: out, at: deps.now() });
       },
       ...(step.timeout !== null ? { timeoutMs: parseDuration(step.timeout) } : {}),
       ...(stage.container !== undefined ? { container: stage.container } : {}),
@@ -493,7 +501,14 @@ async function runSteps(stage: IRStage, signal: AbortSignal, deps: StageDeps): P
     // Flush a final line that ended without a trailing newline so it's still timestamped.
     for (const [stream, tail] of [["stdout", stdoutTail], ["stderr", stderrTail]] as const) {
       if (tail !== "")
-        deps.emit({ type: "step.output", stageId: stage.id, stepId: step.id, stream, chunk: `[${logTime(deps.now())}] ${tail}\n` });
+        deps.emit({
+          type: "step.output",
+          stageId: stage.id,
+          stepId: step.id,
+          stream,
+          chunk: `[${logTime(deps.now())}] ${tail}\n`,
+          at: deps.now(),
+        });
     }
     deps.emit({
       type: "step.finished",
