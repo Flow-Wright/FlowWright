@@ -178,7 +178,13 @@ async function main(): Promise<number> {
     io.err(`unknown reporter: ${values.reporter}\n`);
     return 1;
   }
-  if (values.junit !== undefined) flags.junit = values.junit;
+  if (values.junit !== undefined) {
+    if (values.junit.trim() === "") {
+      io.err("--junit needs a file path\n");
+      return 1;
+    }
+    flags.junit = values.junit;
+  }
   if (values["no-history"] === true) flags.noHistory = true;
   if (values["no-docker"] === true) flags.noDocker = true;
   if (values.watch === true) flags.watch = true;

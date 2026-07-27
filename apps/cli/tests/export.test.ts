@@ -5,7 +5,8 @@ import type { Io } from "../src/io.js";
 describe("exportConfig", () => {
   it("generates a GitHub Actions workflow that runs flow", () => {
     const yml = exportConfig("github-actions")!;
-    expect(yml).toContain("actions/checkout@v4");
+    expect(yml).toContain("actions/checkout@v7");
+    expect(yml).toContain("actions/setup-node@v6");
     expect(yml).toContain("npx @flowwright/cli run");
   });
 

@@ -25,10 +25,41 @@ import type { Io } from "./io.js";
 
 export async function runCommand(file: string, io: Io, flags: RunFlags = {}): Promise<number> {
   if (flags.watch === true) return runWatch(file, io, flags);
-  return executeRun(file, io, flags);
+  return withInterrupt(io, (signal) => executeRun(file, io, flags, signal));
 }
 
-async function executeRun(file: string, io: Io, flags: RunFlags): Promise<number> {
+/**
+ * Ctrl-C (or SIGTERM from a CI runner) aborts the run so it can finish its reports —
+ * the JUnit file and the job summary are written from `run.finished`, which only fires
+ * on a graceful abort. A second press gives up: registering a SIGINT listener overrides
+ * Node's default terminate, so without an explicit exit the user would be stuck.
+ *
+ * Only the one-shot path is wrapped. Watch mode re-enters `executeRun` per save and has
+ * its own SIGINT handler, so wrapping it would register a listener per iteration.
+ */
+async function withInterrupt(io: Io, fn: (signal: AbortSignal) => Promise<number>): Promise<number> {
+  const ac = new AbortController();
+  let armed = true;
+  const onSignal = (): void => {
+    if (!armed) process.exit(CANCELLED_EXIT);
+    armed = false;
+    io.err("\ncancelling… (Ctrl-C again to force)\n");
+    ac.abort();
+  };
+  process.on("SIGINT", onSignal);
+  process.on("SIGTERM", onSignal);
+  try {
+    return await fn(ac.signal);
+  } finally {
+    process.off("SIGINT", onSignal);
+    process.off("SIGTERM", onSignal);
+  }
+}
+
+/** Shell convention for "terminated by SIGINT"; matches what runPlan returns. */
+const CANCELLED_EXIT = 130;
+
+async function executeRun(file: string, io: Io, flags: RunFlags, signal?: AbortSignal): Promise<number> {
   const c = makeColor(io.color);
   const plan = await loadPlan(file).catch((e: unknown) => e as Error);
   if (plan instanceof Error) {
@@ -57,9 +88,11 @@ async function executeRun(file: string, io: Io, flags: RunFlags): Promise<number
     try {
       store = await openRunStore(resolve(io.cwd, ".flowwright", "state.db"));
       const history = createHistorySubscriber({ store, logsDir: resolve(io.cwd, ".flowwright", "runs"), git, triggeredBy: "cli" });
+      // History first: it is a silent sink, so the order is unobservable — but it means
+      // a throw from any reporter can no longer leave the run row stuck at `running`.
       emit = (e) => {
-        report(e);
         history(e);
+        report(e);
       };
     } catch (err) {
       io.err(`${c.dim(`(run history off: ${err instanceof Error ? err.message : String(err)})`)}\n`);
@@ -75,6 +108,7 @@ async function executeRun(file: string, io: Io, flags: RunFlags): Promise<number
       git,
       ...(executor ? { executor } : {}),
       ...(flags.concurrency !== undefined ? { concurrency: flags.concurrency } : {}),
+      ...(signal !== undefined ? { signal } : {}),
     });
     return result.exitCode;
   } finally {

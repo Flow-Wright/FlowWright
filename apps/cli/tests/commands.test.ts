@@ -109,6 +109,23 @@ describe("cli commands (e2e against a fixture pipeline.ts)", () => {
     }
   });
 
+  it("a --junit path in a missing directory neither fails the run nor strands its history", async () => {
+    const cwd = await mkdtemp(join(tmpdir(), "fw-junit-"));
+    try {
+      const { io } = mkIo({ cwd });
+      // reports/ does not exist: the write used to throw out of run.finished, failing a
+      // green run and leaving the history row stuck at `running`.
+      expect(await runCommand(fixture, io, { junit: join(cwd, "reports", "out.xml") })).toBe(0);
+      expect(existsSync(join(cwd, "reports", "out.xml"))).toBe(true);
+
+      const list = mkIo({ cwd });
+      expect(await listCommand(list.io)).toBe(0);
+      expect(list.out()).toContain("success");
+    } finally {
+      await rm(cwd, { recursive: true, force: true });
+    }
+  });
+
   it("logs --stage matches the stage id or its display name", async () => {
     const cwd = await mkdtemp(join(tmpdir(), "fw-stage-"));
     try {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -123,4 +123,48 @@ describe("flow CLI (e2e — real binary)", () => {
   // by the deployable daemons (apps/server / apps/worker) and their tests
   // (server queue.test.ts, apps/server nest-execution.test.ts). The CLI no longer
   // launches a server or worker, so that end-to-end path is covered there.
+
+  it("cancels gracefully on SIGINT, still writing its reports", async () => {
+    const cwd = tmp();
+    const junit = join(cwd, "report.xml");
+    const env = { ...process.env };
+    delete env.GITHUB_ACTIONS;
+    delete env.GITLAB_CI;
+    delete env.CI;
+    delete env.GITHUB_STEP_SUMMARY;
+
+    const child = spawn(
+      process.execPath,
+      [CLI, "run", "--no-color", "--no-history", "--junit", junit, "-f", fixture("slow.pipeline.ts")],
+      { cwd, env },
+    );
+    let out = "";
+    child.stdout.setEncoding("utf8");
+
+    // Interrupt only once the stage is genuinely running, so we are testing
+    // cancellation rather than a race against startup.
+    const started = new Promise<void>((resolve) => {
+      child.stdout.on("data", (chunk: string) => {
+        out += chunk;
+        if (out.includes("slow-started")) resolve();
+      });
+    });
+    const exited = new Promise<number>((resolve) => {
+      child.on("exit", (code) => resolve(code ?? -1));
+    });
+
+    await started;
+    child.kill("SIGINT");
+    const code = await exited;
+
+    try {
+      expect(code).toBe(130);
+      expect(out).toContain("Run cancelled");
+      // run.finished still fires on a graceful abort, so the report survives.
+      expect(existsSync(junit)).toBe(true);
+      expect(readFileSync(junit, "utf8")).toContain("stage cancelled");
+    } finally {
+      rmSync(cwd, { recursive: true, force: true });
+    }
+  });
 });

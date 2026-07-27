@@ -3,7 +3,8 @@
  * unless overridden) and optionally add a JUnit file reporter. All selected
  * reporters subscribe to the same event stream.
  */
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import type { ExecEvent } from "@flowwright/core";
 import { createRenderer, createGroupedRenderer } from "../render.js";
 import { detectProvider } from "../env.js";
@@ -42,7 +43,19 @@ export function buildEmit(io: Io, flags: RunFlags): (event: ExecEvent) => void {
   const handlers: Array<(e: ExecEvent) => void> = [makeConsole(selectKind(io, flags), io, grouped)];
   if (flags.junit !== undefined) {
     const path = flags.junit;
-    handlers.push(createJunitReporter((xml) => writeFileSync(path, xml)));
+    handlers.push(
+      createJunitReporter((xml) => {
+        // A reporter must never fail a green run. mkdir removes the usual cause (the
+        // report path points into a directory the build hasn't created yet); the catch
+        // covers the rest, matching how cache and stash write failures are swallowed.
+        try {
+          mkdirSync(dirname(path), { recursive: true });
+          writeFileSync(path, xml);
+        } catch (e) {
+          io.err(`warning: could not write ${path}: ${e instanceof Error ? e.message : String(e)}\n`);
+        }
+      }),
+    );
   }
   return (e) => {
     for (const h of handlers) h(e);
@@ -56,9 +69,9 @@ function makeConsole(kind: ReporterKind, io: Io, grouped: boolean): (e: ExecEven
     case "json":
       return (e) => io.out(`${JSON.stringify(e)}\n`);
     case "github":
-      return createGithubReporter({ out: io.out, err: io.err, writeSummary: ghaSummary(io) });
+      return createGithubReporter({ out: io.out, err: io.err, writeSummary: ghaSummary(io), grouped });
     case "gitlab":
-      return createGitlabReporter({ out: io.out, err: io.err });
+      return createGitlabReporter({ out: io.out, err: io.err, grouped });
     case "ci":
       return terminal(false);
     case "pretty":
@@ -69,11 +82,14 @@ function makeConsole(kind: ReporterKind, io: Io, grouped: boolean): (e: ExecEven
 function ghaSummary(io: Io): (md: string) => void {
   return (md) => {
     const path = io.env.GITHUB_STEP_SUMMARY;
-    if (path === undefined) return;
+    // Empty counts as unset: a job that blanks the variable to mute another tool's
+    // summary was silently getting an ENOENT here.
+    if (path === undefined || path === "") return;
     try {
       appendFileSync(path, md);
-    } catch {
-      /* summary is best-effort */
+    } catch (e) {
+      // Best-effort, but say so — a missing summary with no explanation reads as a bug.
+      io.err(`warning: job summary not written: ${e instanceof Error ? e.message : String(e)}\n`);
     }
   };
 }
