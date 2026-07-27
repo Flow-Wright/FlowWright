@@ -20,7 +20,7 @@ the whole idea. Swap sprawling, hard-to-test CI YAML for a typed, reusable
 `pipeline.ts` that behaves the same on your laptop, in any CI provider, and on an optional
 team server. Write it once; run it wherever you are.
 
-[Website](https://flowwright.dev) · [Documentation](docs) · [Getting started](docs/getting-started.md)
+[Website](https://flowwright.dev) · [Documentation](https://docs.flowwright.dev) · [Getting started](https://docs.flowwright.dev/docs/quickstart)
 
 > [!NOTE]
 > FlowWright is currently pre-release. The core workflow already works end to end — we're
@@ -236,7 +236,7 @@ to let anyone who can reach the server create their own `member` account with De
 access — distinct from `FW_AUTH=disabled`, which removes the identity boundary entirely
 (every caller becomes an implicit admin). When registration is open, set a correct
 trusted-proxy boundary so the per-IP abuse limits are effective. See the
-[server guide](docs/server.md).
+[authentication guide](https://docs.flowwright.dev/docs/self-hosting/authentication).
 
 See the [server operations guide](apps/server/README.md) for deployment, configuration,
 authentication, webhooks, metrics, retention, and worker setup.

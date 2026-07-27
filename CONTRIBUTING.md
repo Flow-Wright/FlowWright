@@ -1,7 +1,8 @@
 # Contributing to FlowWright
 
 Thanks for your interest in FlowWright. This guide covers local setup and how to get a
-change ready to merge. For how the product works, start with the [documentation](docs/).
+change ready to merge. For how the product works, start with the
+[documentation](https://docs.flowwright.dev).
 
 ## Prerequisites
 
@@ -40,9 +41,16 @@ is faster.
 
 ## Documentation
 
-User-facing documentation lives under [`docs/`](docs/). Keep it in sync when you change
-load-bearing behavior — if a change alters how something works, update the relevant page
-in the same PR.
+User-facing documentation lives in a sibling repo,
+[FlowWright-docs](https://github.com/Flow-Wright/FlowWright-docs), and ships to
+<https://docs.flowwright.dev>. A change that alters how something works needs a matching
+PR there.
+
+Two files are coupled to it mechanically: the docs site's `scripts/check-reference.mjs`
+reads `packages/core/src/events.ts` and `packages/core/src/validate.ts` from an engine
+checkout and fails if an `ExecEvent` variant or a `ValidationCode` arm has no matching
+heading on its reference page. Renaming either without updating the docs repo will break
+the docs build.
 
 ## Commits & PRs
 

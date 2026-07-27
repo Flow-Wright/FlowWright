@@ -3,11 +3,18 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
-const graphPath = join(tmpdir(), "flowwright-nx-graph.json");
+// FW_GRAPH_FILE lets a caller supply a pre-generated graph: CI can reuse one it
+// already produced, and the check's own negative test can run against a doctored
+// copy without anyone having to add — and then remember to remove — a real
+// layering violation.
+const suppliedGraph = process.env.FW_GRAPH_FILE;
+const graphPath = suppliedGraph ?? join(tmpdir(), "flowwright-nx-graph.json");
 
-execFileSync("pnpm", ["nx", "graph", `--file=${graphPath}`], {
-  stdio: ["ignore", "pipe", "inherit"],
-});
+if (suppliedGraph === undefined) {
+  execFileSync("pnpm", ["nx", "graph", `--file=${graphPath}`], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+}
 
 const graphFile = JSON.parse(readFileSync(graphPath, "utf8"));
 const graph = graphFile.graph;
@@ -29,6 +36,8 @@ const expectedEdges = [
   ["@flowwright/provider-github", "@flowwright/control-plane"],
   ["@flowwright/server-host", "@flowwright/provider-gitlab"],
   ["@flowwright/provider-gitlab", "@flowwright/control-plane"],
+  // devDependency: the GitLab adapter's tests drive it through the runtime.
+  ["@flowwright/provider-gitlab", "@flowwright/runtime"],
   ["@flowwright/worker-host", "@flowwright/store-postgres"],
   ["@flowwright/worker-host", "@flowwright/store-s3"],
   ["@flowwright/worker-host", "@flowwright/executor-k8s"],
@@ -76,12 +85,33 @@ const hasEdge = (source, target) =>
 
 const missingEdges = expectedEdges.filter(([source, target]) => !hasEdge(source, target));
 
+// The list above is EXHAUSTIVE, not a minimum: any workspace edge missing from it
+// is a layering violation. Checking only that expected edges are present would
+// pass `core -> runtime` — which is the one thing this file exists to prevent.
+const expected = new Set(expectedEdges.map(([source, target]) => `${source} -> ${target}`));
+const unexpectedEdges = [];
+for (const [source, dependencies] of Object.entries(graph.dependencies)) {
+  for (const { target } of dependencies) {
+    // Nx also emits `npm:zod`-style targets; layering is about workspace projects.
+    if (!target.startsWith("@flowwright/")) continue;
+    if (!expected.has(`${source} -> ${target}`)) unexpectedEdges.push([source, target]);
+  }
+}
+
 if (missingEdges.length > 0) {
   console.error("Missing expected Nx graph edges:");
   for (const [source, target] of missingEdges) {
     console.error(`- ${source} -> ${target}`);
   }
-  process.exit(1);
 }
 
-console.log(`Nx graph check passed (${expectedEdges.length} expected edges).`);
+if (unexpectedEdges.length > 0) {
+  console.error("Unexpected Nx graph edges (layering violation, or a new dependency that belongs in expectedEdges):");
+  for (const [source, target] of unexpectedEdges) {
+    console.error(`- ${source} -> ${target}`);
+  }
+}
+
+if (missingEdges.length > 0 || unexpectedEdges.length > 0) process.exit(1);
+
+console.log(`Nx graph check passed (${expectedEdges.length} edges, exhaustive).`);

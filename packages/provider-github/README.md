@@ -48,7 +48,6 @@ Key adapter methods: `completeInstallation` / `refreshInstallation`, `listReposi
   never imports Octokit.
 - Checkout credentials are short-lived and redacted; no secrets are persisted here.
 
-See `docs/internal/27` (SCM1–SCM3) for the source-control design.
 
 ## Development
 

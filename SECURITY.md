@@ -23,7 +23,7 @@ A few properties are important to understand when running FlowWright:
 - **The execution plan is the boundary.** Definition closures build a serializable plan;
   the executor runs the plan. This lets a plan be validated and **policy-checked** —
   required stages, forbidden commands, allowed container images — before a remote worker
-  runs it. See [Architecture](docs/architecture.md).
+  runs it. See [Architecture](https://docs.flowwright.dev/docs/concepts/architecture).
 - **Secrets are redacted in the stream layer** and are never serialized into the
   execution plan. Project secret values are encrypted at rest and never returned by the
   API. Provide `FW_SECRET_KEY` from a secret manager for stronger key separation.
@@ -34,5 +34,5 @@ A few properties are important to understand when running FlowWright:
   only to workers enrolled with a server-owned identity. A worker cannot assert `trusted`
   or `prod` for itself.
 
-See the [server operations guide](docs/server.md) for authentication, webhooks, policy,
+See the [self-hosting guide](https://docs.flowwright.dev/docs/self-hosting) for authentication, webhooks, policy,
 and deployment details.

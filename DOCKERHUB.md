@@ -10,7 +10,7 @@ worker**. The CLI is distributed separately, on npm as
 [`@flowwright/cli`](https://www.npmjs.com/package/@flowwright/cli).
 
 - Source: <https://github.com/Flow-Wright/FlowWright>
-- Documentation: <https://github.com/Flow-Wright/FlowWright/tree/main/docs>
+- Documentation: <https://docs.flowwright.dev>
 - Website: <https://flowwright.dev>
 
 > FlowWright is currently pre-release. The core workflow already works end to end — we're
@@ -107,7 +107,7 @@ Built for **`linux/amd64`** and **`linux/arm64`**.
 | `FW_CONFIG_FILE` | `<dataDir>/flowwright.server.yaml` | Configuration-as-code path |
 
 Full reference:
-[configuration.md](https://github.com/Flow-Wright/FlowWright/blob/main/docs/configuration.md).
+[configuration](https://docs.flowwright.dev/docs/self-hosting/configuration).
 
 **Port** `4317` · **Volume** `/data` — the container's working directory, so the data dir
 lands at `/data/.flowwright`.
@@ -137,8 +137,8 @@ state closes.
   (`FW_ARTIFACTS_S3_BUCKET`). No shared filesystem needed.
 
 See the
-[deployment guide](https://github.com/Flow-Wright/FlowWright/blob/main/docs/deployment.md)
-for fleets, Kubernetes, backups, and retention.
+[self-hosting guide](https://docs.flowwright.dev/docs/self-hosting)
+for fleets, backups, and retention.
 
 ## License
 

@@ -52,7 +52,6 @@ await notifier.subscribe((event) => {/* push to SSE */});
 - `openStore` is the seam that picks Postgres or SQLite from config; callers never branch.
 - No HTTP, no scheduling logic beyond the atomic claim — this package owns persistence only.
 
-See `docs/internal/24b` for the scale-out (SCALE2/3) design.
 
 ## Development
 

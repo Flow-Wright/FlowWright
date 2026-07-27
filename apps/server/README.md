@@ -158,7 +158,7 @@ Operators with `settings:admin` can perform the same action through
 affect process infrastructure are reported as restart-required. An invalid reload keeps
 the previous working configuration active.
 
-See [configuration](../../docs/configuration.md) for the schema, precedence rules, secret
+See [configuration](https://docs.flowwright.dev/docs/self-hosting/configuration) for the schema, precedence rules, secret
 references, and reconciliation behavior.
 
 ## API surface
@@ -190,7 +190,7 @@ Set `FW_WORKERS=0` when execution should be delegated to one or more
 workers advertise capacity and labels, claim compatible jobs, heartbeat while active,
 and can be drained before maintenance.
 
-See the [server & workers guide](../../docs/server.md) for the protocol, compatibility,
+See the [worker guide](https://docs.flowwright.dev/docs/self-hosting/worker) for the protocol, compatibility,
 routing, and deployment model.
 
 ## Operations

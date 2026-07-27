@@ -158,7 +158,7 @@ process after changing concurrency, labels, log level, or policy.
 
 `FW_DATA_DIR` cannot be declared inside the file because the data directory determines
 where the default file is found. See
-[configuration](../../docs/configuration.md) for file resolution and precedence.
+[configuration](https://docs.flowwright.dev/docs/self-hosting/configuration) for file resolution and precedence.
 
 ## Policy enforcement
 
@@ -203,7 +203,7 @@ atomic claim only matches a **compatible** non-draining worker — labels and ca
 route work, they are not merely inventory metadata. Scheduling also honours run priority,
 per-project concurrency limits, and per-label pool quotas, with soft affinity as a
 tie-breaker. See the
-[server & workers guide](../../docs/server.md).
+[worker guide](https://docs.flowwright.dev/docs/self-hosting/worker#labels-and-capabilities).
 
 ## Leases, recovery, and cancellation
 
@@ -262,7 +262,7 @@ Two supported shapes, by backend:
   same PostgreSQL database (`FW_DATABASE_URL`) and S3-compatible bucket
   (`FW_ARTIFACTS_S3_BUCKET`). Workers then need no shared filesystem, so a fleet can span
   hosts. See the
-  [server & workers guide](../../docs/server.md).
+  [self-hosting guide](https://docs.flowwright.dev/docs/self-hosting#which-shape-to-run).
 
 The worker does not call the server API to claim, lease, cancel, heartbeat, or publish
 run progress, and it does not use a server bearer token. Network reachability to port

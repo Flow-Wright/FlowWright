@@ -48,7 +48,6 @@ verified with the `X-Gitlab-Token` header.
   never imports `@gitbeaker`.
 - Checkout tokens are short-lived and redacted; no secrets are persisted here.
 
-See `docs/internal/27` (SCM4) for the neutrality design.
 
 ## Development
 

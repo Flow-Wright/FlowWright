@@ -8,7 +8,7 @@
 contract. Pipeline closures record intent into a serializable, versioned IR that can be
 validated before any command executes.
 
-[FlowWright](../../README.md) · [CLI](../../apps/cli/README.md) · [Authoring guide](../../docs/authoring.md)
+[FlowWright](https://github.com/Flow-Wright/FlowWright) · [CLI](https://docs.flowwright.dev/docs/cli) · [Authoring guide](https://docs.flowwright.dev/docs/authoring)
 
 ## Use it
 

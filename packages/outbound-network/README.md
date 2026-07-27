@@ -47,7 +47,6 @@ An `OutboundContext` exposes `fetch`, `nodeAgents(destination)`, `gitProxyEnv(re
 - Registers known proxy secrets with the log redactor; they never surface in logs.
 - Browser-safe: uses a regex IP check, not `node:net`, so it can be shared with api-contract.
 
-See `docs/internal/32` (PROXY0–PROXY2) for the outbound-proxy design.
 
 ## Development
 
