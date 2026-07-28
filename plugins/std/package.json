@@ -1,7 +1,7 @@
 {
   "name": "@flowwright/plugin-std",
-  "version": "0.1.0",
-  "description": "FlowWright shared library \u2014 standard reusable steps (cleanWs, deleteDir, checkout, writeFile, stash).",
+  "version": "0.1.1",
+  "description": "FlowWright shared library — standard reusable steps (cleanWs, deleteDir, checkout, writeFile, stash).",
   "type": "module",
   "license": "MIT",
   "files": [

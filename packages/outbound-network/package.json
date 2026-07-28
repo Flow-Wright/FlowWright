@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/outbound-network",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FlowWright shared outbound-network transport — proxy-aware fetch, SDK agents, and Git proxy env for FlowWright-owned egress.",
   "type": "module",
   "license": "MIT",

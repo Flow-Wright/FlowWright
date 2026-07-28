@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/plugin-artifacts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowWright shared library — artifact archiving helpers (archiveArtifacts, archiveStage).",
   "type": "module",
   "license": "MIT",

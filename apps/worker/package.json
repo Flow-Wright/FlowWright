@@ -1,14 +1,16 @@
 {
   "name": "@flowwright/worker-host",
-  "version": "0.1.0",
-  "description": "FlowWright execution worker \u2014 deployable daemon using the versioned worker protocol (apps/worker).",
+  "version": "0.1.1",
+  "description": "FlowWright execution worker — deployable daemon using the versioned worker protocol (apps/worker).",
   "type": "module",
   "license": "MIT",
   "private": true,
   "bin": {
     "flowwright-worker": "./dist/main.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "cd ../.. && FW_DATA_DIR=.flowwright-dev apps/worker/node_modules/.bin/tsx --tsconfig apps/worker/tsconfig.json apps/worker/src/main.ts",
