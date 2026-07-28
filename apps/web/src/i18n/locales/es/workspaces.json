@@ -10,7 +10,7 @@
   },
   "entry": {
     "required": "Se necesita un espacio de trabajo",
-    "invitation": "Necesitas una invitación a un espacio de trabajo para poder usar FlowWright.",
+    "invitation": "Un administrador tiene que añadir tu cuenta a un espacio de trabajo para que puedas usar FlowWright.",
     "profile": "Abrir el perfil",
     "select": "Seleccionar un espacio de trabajo",
     "choose": "Elige el contexto de equipo en el que quieres trabajar.",

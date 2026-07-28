@@ -160,6 +160,7 @@
     "mfaHelp": "Require a second factor (an authenticator app) in addition to a password for every human account. Users enroll from their profile; those who haven't must enroll on their next sign-in.",
     "mfaEnforce": "Enforce MFA",
     "mfaOn": "On — required for everyone",
+    "mfaPrivileged": "Privileged — required for admins",
     "mfaOff": "Off — optional",
     "registration": "Self-service registration",
     "registrationHelp": "Let anyone who can reach this server create their own account. Closed by default. Each new account is a member with access to the Default workspace.",

@@ -10,7 +10,7 @@
   },
   "entry": {
     "required": "Workspace required",
-    "invitation": "You need an invitation to a workspace before you can use FlowWright.",
+    "invitation": "An administrator has to add your account to a workspace before you can use FlowWright.",
     "profile": "Open profile",
     "select": "Select a workspace",
     "choose": "Choose the team context you want to work in.",

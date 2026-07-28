@@ -160,6 +160,7 @@
     "mfaHelp": "Exige un segundo factor (una aplicación de autenticación) además de la contraseña para cada cuenta de persona. Los usuarios se registran desde su perfil; quienes no lo hayan hecho deberán hacerlo en su próximo inicio de sesión.",
     "mfaEnforce": "Exigir MFA",
     "mfaOn": "Activada — obligatoria para todos",
+    "mfaPrivileged": "Con privilegios — obligatoria para administradores",
     "mfaOff": "Desactivada — opcional",
     "registration": "Registro de autoservicio",
     "registrationHelp": "Permite que cualquiera que pueda acceder a este servidor cree su propia cuenta. Cerrado de forma predeterminada. Cada cuenta nueva es un miembro con acceso al espacio de trabajo Predeterminado.",

@@ -1,6 +1,7 @@
 /** Security posture. Admins can toggle auth enforcement and the per-client rate
  * limit at runtime; webhooks and the secret key are configured at boot. */
 import { useEffect, useState } from "react";
+import type { MfaPolicy } from "@flowwright/api-contract";
 import {
   useConfigQuery,
   useMeQuery,
@@ -177,15 +178,26 @@ export function SecuritySettings(): JSX.Element {
           )}
 
           {(() => {
-            const enforced = (config.auth.mfaPolicy ?? "optional") !== "optional";
+            const policy: MfaPolicy = config.auth.mfaPolicy ?? "optional";
             const fileOwned = config.sources?.mfaPolicy === "file";
-            const setEnforced = async (on: boolean): Promise<void> => {
-              if (on) {
+            // All three policies are selectable. A binary control here used to
+            // render `required_privileged` as "on" and rewrite it to
+            // `required_all` on the next toggle — silently widening enforcement
+            // the server had been told to scope to privileged accounts.
+            const RANK: Record<MfaPolicy, number> = { optional: 0, required_privileged: 1, required_all: 2 };
+            const LABEL: Record<MfaPolicy, string> = {
+              optional: t("security.mfaOff"),
+              required_privileged: t("security.mfaPrivileged"),
+              required_all: t("security.mfaOn"),
+            };
+            const setPolicy = async (next: MfaPolicy): Promise<void> => {
+              if (next === policy) return;
+              if (RANK[next] > RANK[policy]) {
                 const unenrolled = (config.auth.mfaHumans ?? 0) - (config.auth.mfaEnrolled ?? 0);
                 if (!(await confirm({ title: t("security.mfaStricterTitle"), body: t("security.mfaStricterBody", { count: unenrolled }), confirmLabel: t("security.mfaApply") }))) return;
               } else if (!(await confirm({ title: t("shared.confirmChangeTitle"), body: t("shared.confirmChangeBody") }))) return;
               // The update hook applies step-up re-verification when required.
-              updateConfig.mutate({ mfaPolicy: on ? "required_all" : "optional" });
+              updateConfig.mutate({ mfaPolicy: next });
             };
             return (
               <CollapsibleSection
@@ -198,16 +210,17 @@ export function SecuritySettings(): JSX.Element {
                   {isAdmin && !fileOwned ? (
                     <Select
                       ariaLabel={t("security.mfaEnforce")}
-                      value={enforced ? "on" : "off"}
+                      value={policy}
                       disabled={updateConfig.isPending}
                       options={[
-                        { value: "off", label: t("security.mfaOff") },
-                        { value: "on", label: t("security.mfaOn") },
+                        { value: "optional", label: LABEL.optional },
+                        { value: "required_privileged", label: LABEL.required_privileged },
+                        { value: "required_all", label: LABEL.required_all },
                       ]}
-                      onChange={(v) => void setEnforced(v === "on")}
+                      onChange={(v) => void setPolicy(v as MfaPolicy)}
                     />
                   ) : (
-                    <span className="badge">{enforced ? t("security.mfaOn") : t("security.mfaOff")}</span>
+                    <span className="badge">{LABEL[policy]}</span>
                   )}{" "}
                   <SourceHint source={config.sources?.mfaPolicy} />
                 </Field>
