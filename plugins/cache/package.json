@@ -23,7 +23,7 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@flowwright/core": "workspace:^"
+    "@flowwright/core": "workspace:>=0.1.0 <1"
   },
   "devDependencies": {
     "@flowwright/core": "workspace:*",

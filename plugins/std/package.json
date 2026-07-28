@@ -37,7 +37,7 @@
     "access": "public"
   },
   "peerDependencies": {
-    "@flowwright/core": "workspace:^"
+    "@flowwright/core": "workspace:>=0.1.0 <1"
   },
   "dependencies": {
     "@flowwright/plugin-git": "workspace:^"
