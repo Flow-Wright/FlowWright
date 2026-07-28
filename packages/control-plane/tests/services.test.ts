@@ -216,6 +216,31 @@ describe("cancelRun", () => {
   });
 });
 
+describe("archived projects", () => {
+  it("refuses to start a run for an archived project, on every trigger path", async () => {
+    const queue = createRunQueue({ store, logsRoot: join(dir, "runs"), concurrency: 0 });
+    const c = ctx({ queue });
+    await store.addProject({
+      id: "p-arch", workspaceId: "ws-default", slug: "arch", name: "arch", repo: ".", branch: null,
+      file: "pipeline.ts", setup: null, schedule: null, archived: false, createdAt: 0,
+      requiredLabels: [], requiredCapabilities: [], priority: 0, maxConcurrency: null, preferredLabels: [],
+    });
+    await store.startRun({ id: "old", pipeline: "arch", startedAt: 1, projectId: "p-arch" });
+    await store.finishRun("old", { status: "success", exitCode: 0, finishedAt: 2, durationMs: 1 });
+
+    // While active, both paths work.
+    expect((await svc.retryRun(c, "old", "t")).ok).toBe(true);
+    expect((await svc.validateProject(c, "p-arch")).ok).toBe(true);
+
+    await store.setProjectArchived("p-arch", true);
+
+    // Archiving is advertised as stopping a project; before this it only stopped
+    // the scheduler, and every manual path still ran.
+    expect(await svc.retryRun(c, "old", "t")).toMatchObject({ ok: false, error: { kind: "conflict", code: "runs.projectArchived" } });
+    expect(await svc.validateProject(c, "p-arch")).toMatchObject({ ok: false, error: { kind: "conflict", code: "runs.projectArchived" } });
+  });
+});
+
 describe("retryRun", () => {
   it("re-enqueues a terminal project run, conflicts on a non-project run, 404s unknown", async () => {
     const queue = createRunQueue({

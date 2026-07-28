@@ -1229,7 +1229,10 @@ export function openRunEvents(
   onDone: () => void
 ): () => void {
   const es = new EventSource(`/api/runs/${encodeURIComponent(runId)}/events`);
-  // Server frames are typed (event: <ExecEvent type>); listen for the ones we render.
+  // Server frames are typed (event: <ExecEvent type>); listen for the ones we
+  // render. A named frame only reaches a matching listener, so omitting one here
+  // makes its handler unreachable — `run.error` was missing, which is why a run
+  // that failed before its first stage streamed nothing at all.
   const types = [
     "run.started",
     "stage.started",
@@ -1237,6 +1240,7 @@ export function openRunEvents(
     "stage.skipped",
     "step.output",
     "run.finished",
+    "run.error",
   ];
   const handler = (e: MessageEvent): void => {
     try {

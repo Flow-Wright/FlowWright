@@ -322,7 +322,18 @@ function StaticRun({ detail, onSelectRun }: { detail: RunDetailDto; onSelectRun:
       setBusy(false);
     }
   }
-  const action = run.projectId ? { kind: "retry" as const, label: t("detail.retry") } : detail.replayable ? { kind: "replay" as const, label: t("detail.replay") } : null;
+  // Capability-gated like the sidebar: a viewer used to see an enabled Retry and
+  // get a server-side rejection on click. Outside a workspace shell (an uploaded
+  // run) there is no capability set, and the server already limits those to
+  // instance admins.
+  const mayRerun = workspace === null || workspace.capabilities.retryRun;
+  const action = !mayRerun
+    ? null
+    : run.projectId
+      ? { kind: "retry" as const, label: t("detail.retry") }
+      : detail.replayable
+        ? { kind: "replay" as const, label: t("detail.replay") }
+        : null;
 
   return (
     <div className="rd">
@@ -541,6 +552,9 @@ function StaticRun({ detail, onSelectRun }: { detail: RunDetailDto; onSelectRun:
 interface StageView { id: string; name: string; status: string; durationMs: number | null }
 
 function LiveRun({ runId, initial, onDone }: { runId: string; initial: RunDetailDto; onDone: () => void }): JSX.Element {
+  // Same gate as StaticRun's rerun action; null outside a workspace shell.
+  const workspace = useOptionalWorkspace();
+  const mayCancel = workspace === null || workspace.capabilities.cancelRun;
   const { t } = useTranslation("runs");
   const [pipeline, setPipeline] = useState(initial.run.pipeline);
   const [status, setStatus] = useState(initial.run.status);
@@ -630,7 +644,7 @@ function LiveRun({ runId, initial, onDone }: { runId: string; initial: RunDetail
       <h2>
         {pipeline}<Dot status={status} />
         {!isTerminal(status) && <span className="live-tag"><span className="live-dot" />{t("detail.live")}</span>}
-        {!isTerminal(status) && (
+        {!isTerminal(status) && mayCancel && (
           <span className="hdr-actions">
             <Button variant="secondary" onClick={() => void cancel()} disabled={cancelling}><Ban className="icon" aria-hidden="true" />{cancelling ? t("detail.cancelling") : t("detail.cancel")}</Button>
           </span>

@@ -18,7 +18,7 @@ import { createReadStream } from "node:fs";
 import { extname, resolve } from "node:path";
 import { stat } from "node:fs/promises";
 import type { RunStore } from "@flowwright/runtime";
-import { authorizeRunAction, handleDashboard, json, userActor, type Principal, type ServiceContext } from "@flowwright/control-plane";
+import { authorizeRunAction, handleDashboard, json, logStoreOf, userActor, type Principal, type ServiceContext } from "@flowwright/control-plane";
 import { SERVICE_CTX, STORE, WEB_ROOT } from "../common/tokens.js";
 import { unwrap } from "../common/service-result.js";
 import { CurrentPrincipal } from "../auth/principal.js";
@@ -88,7 +88,7 @@ export class FallbackController {
       unwrap(await authorizeRunAction(this.ctx, userActor(principal), decodeURIComponent(runMatch[1]!), "read"));
     }
     reply.hijack();
-    if (!(await handleDashboard(req.raw, reply.raw, this.store, this.ctx.logsRoot, this.webRoot))) {
+    if (!(await handleDashboard(req.raw, reply.raw, this.store, this.ctx.logsRoot, this.webRoot, logStoreOf(this.ctx)))) {
       json(reply.raw, 404, { error: "not found" });
     }
   }

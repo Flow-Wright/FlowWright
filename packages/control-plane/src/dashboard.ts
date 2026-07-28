@@ -6,7 +6,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
-import { FileLogStore, type RunStore } from "@flowwright/runtime";
+import { FileLogStore, type LogStore, type RunStore } from "@flowwright/runtime";
 import type { RunSummaryDto } from "@flowwright/api-contract";
 import { DEFAULT_LOG_LIMIT, MAX_LOG_LIMIT, readStageLogChunk, streamRunLogs } from "./logs.js";
 import { buildRunDetail, buildRunEventsPage, isTerminal } from "./reads.js";
@@ -23,7 +23,11 @@ export function json(res: ServerResponse, status: number, body: unknown): void {
  * `webRoot` (the built `apps/web/dist`) is served when present; without a build
  * there is no web app to serve and the caller renders a 404.
  */
-export async function handleDashboard(req: IncomingMessage, res: ServerResponse, store: RunStore, logsRoot: string, webRoot?: string): Promise<boolean> {
+export async function handleDashboard(req: IncomingMessage, res: ServerResponse, store: RunStore, logsRoot: string, webRoot?: string, logStore?: LogStore): Promise<boolean> {
+  // `logStore` is the configured backend; the filesystem default only applies
+  // when a caller has none. Constructing FileLogStore unconditionally here made
+  // log download and stage paging read a local path that is empty on a remote store.
+  const logs = logStore ?? new FileLogStore(logsRoot);
   if (req.method !== "GET") return false;
   const path = new URL(req.url ?? "/", "http://localhost").pathname;
 
@@ -48,7 +52,7 @@ export async function handleDashboard(req: IncomingMessage, res: ServerResponse,
     }
     // streamRunLogs writes its 200 before the first stage read, so a later
     // failure can only be ended, not answered — a second writeHead would throw.
-    void streamRunLogs(res, new FileLogStore(logsRoot), id, await store.getStages(id)).catch(() => res.end());
+    void streamRunLogs(res, logs, id, await store.getStages(id)).catch(() => res.end());
     return true;
   }
 
@@ -64,7 +68,7 @@ export async function handleDashboard(req: IncomingMessage, res: ServerResponse,
     const url = new URL(req.url ?? "/", "http://localhost");
     const after = toCursor(url.searchParams.get("after"));
     const limit = toLimit(url.searchParams.get("limit"));
-    json(res, 200, await readStageLogChunk(new FileLogStore(logsRoot), id, stageId, after, limit));
+    json(res, 200, await readStageLogChunk(logs, id, stageId, after, limit));
     return true;
   }
 

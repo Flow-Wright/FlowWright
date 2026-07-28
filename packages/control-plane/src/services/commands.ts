@@ -303,6 +303,8 @@ export async function validateProject(
   const project = await ctx.store.getProject(id);
   if (project === null)
     return fail({ kind: "not_found", message: "project not found", code: "projects.notFound" });
+  const blocked = await projectRunBlocked(ctx, project);
+  if (blocked !== null) return fail(blocked);
   const runId = await startProjectRun(ctx, project, ctx.actor ?? "anonymous", { kind: "validation" });
   await recordAudit(ctx, "project.validate", id, { runId }, project.workspaceId);
   const runNumber = (await ctx.store.getRun(runId))?.runNumber ?? null;
@@ -350,6 +352,23 @@ export async function restoreProjectConfigVersion(
       preferredLabels: c.preferredLabels,
     },
   });
+}
+
+/**
+ * Why a project may not start a run right now, or null.
+ *
+ * Archiving is advertised as stopping a project, and for a long time it only
+ * stopped the scheduler: the manual trigger checked the workspace and never the
+ * project, so an archived project still ran on demand. One definition, called
+ * from every path that starts a run.
+ */
+export async function projectRunBlocked(ctx: ServiceContext, project: ProjectRow): Promise<ServiceError | null> {
+  if (project.archived)
+    return { kind: "conflict", message: "project is archived", code: "runs.projectArchived" };
+  const workspace = await ctx.store.getWorkspace(project.workspaceId);
+  if (workspace === null || workspace.archived)
+    return { kind: "conflict", message: "workspace is archived", code: "runs.workspaceArchived" };
+  return null;
 }
 
 /** Start a run for a project: enqueue it (preferred) or run it fire-and-forget.
@@ -438,6 +457,8 @@ export async function retryRun(
       message: "project no longer exists",
       code: "runs.projectDeleted",
     });
+  const blocked = await projectRunBlocked(ctx, project);
+  if (blocked !== null) return fail(blocked);
   const newRunId = await startProjectRun(ctx, project, triggeredBy);
   await recordAudit(ctx, "run.retry", runId, { newRunId }, run.workspaceId);
   return ok({ runId: newRunId });

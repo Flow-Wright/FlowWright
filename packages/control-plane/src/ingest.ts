@@ -20,7 +20,7 @@ import {
 } from "@flowwright/runtime";
 import { parseRunTriggerRequest, parseRunUploadRequest, type RunResultDto, type WebhookAcceptedDto } from "@flowwright/api-contract";
 import { json } from "./dashboard.js";
-import { recordAudit, validatePlan, type ServiceContext, type ServiceError } from "./services/index.js";
+import { projectRunBlocked, recordAudit, validatePlan, type ServiceContext, type ServiceError } from "./services/index.js";
 import { PolicyError, runProject } from "./projects.js";
 import { isWebhookProvider, normalizeRepo, parseWebhook, verifyWebhook, type WebhookProvider } from "./webhooks.js";
 import { silentLogger, type Logger } from "./logger.js";
@@ -103,9 +103,9 @@ export async function ingestRunUpload(req: IncomingMessage, raw: string, res: Se
  * either form can stream live (SSE) or return a sync result. */
 export async function ingestProjectRun(req: IncomingMessage, res: ServerResponse, deps: IngestDeps, project: ProjectRow, body?: unknown): Promise<void> {
   const { ctx } = deps;
-  const workspace = await ctx.store.getWorkspace(project.workspaceId);
-  if (workspace === null || workspace.archived) {
-    json(res, 403, { error: "workspace is archived" });
+  const blocked = await projectRunBlocked(ctx, project);
+  if (blocked !== null) {
+    json(res, 403, { error: blocked.message });
     return;
   }
   // Optional `{ branch }` — run against a chosen branch instead of the project default.

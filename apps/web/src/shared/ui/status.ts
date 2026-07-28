@@ -36,7 +36,10 @@ export function statusMeta(status: string): StatusMeta {
 
 /** The run statuses offered by every run-status filter, in display order (the
  * api-contract `RUN_STATUSES` set, `running` first for the filter UI). */
-export const RUN_FILTER_STATUSES = ["running", ...RUN_STATUSES.filter((s) => s !== "running")] as const satisfies readonly RunStatus[];
+// `skipped` is a *stage* status: a run only ever finishes success/failed/cancelled,
+// so offering it as a run filter guarantees an empty result.
+const RUN_FILTERABLE = RUN_STATUSES.filter((s) => s !== "running" && s !== "skipped");
+export const RUN_FILTER_STATUSES = ["running", ...RUN_FILTERABLE] as const satisfies readonly RunStatus[];
 
 /**
  * Canonical `Select` options for a run-status filter. Labels come from the

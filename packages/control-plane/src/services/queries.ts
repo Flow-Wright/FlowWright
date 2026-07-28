@@ -1,5 +1,4 @@
 // --- queries ---------------------------------------------------------------
-import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { cacheUsage, type RunDayRow } from "@flowwright/runtime";
 import type {
@@ -21,14 +20,7 @@ import { deriveWorkers, summarizeQueueCapacity } from "../capacity.js";
 import type { Principal } from "../auth.js";
 import { buildRunComparison } from "../compare.js";
 import { looksLikeJunit, parseJunitXml } from "../junit.js";
-import {
-  fail,
-  now,
-  ok,
-  recordAudit,
-  type ServiceContext,
-  type ServiceResult,
-} from "./kernel.js";
+import { artifactStoreOf, fail, now, ok, recordAudit, type ServiceContext, type ServiceResult } from "./kernel.js";
 
 /** The set of workspace ids a principal may read, or `"all"` for instance admins. */
 export async function accessibleWorkspaceIds(
@@ -192,10 +184,14 @@ export async function testResults(
       continue;
     let content: string;
     try {
-      content = readFileSync(
-        join(ctx.logsRoot, runId, "artifacts", a.name),
-        "utf8"
-      );
+      // Through the configured store, not the local filesystem: with a remote
+      // artifact store the old direct read found nothing and every run silently
+      // reported no tests.
+      const opened = await artifactStoreOf(ctx).open(runId, a.name);
+      if (opened === null) continue;
+      const chunks: Buffer[] = [];
+      for await (const chunk of opened.stream) chunks.push(Buffer.from(chunk as Buffer));
+      content = Buffer.concat(chunks).toString("utf8");
     } catch {
       continue;
     }
