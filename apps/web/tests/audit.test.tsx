@@ -11,7 +11,7 @@ vi.mock("../src/shared/lib/api", async (importOriginal) => {
 });
 
 const { Audit } = await import("../src/features/audit/Audit");
-const { categoryFor } = await import("../src/features/audit/audit-shared");
+const { categoryFor, isDestructive } = await import("../src/features/audit/audit-shared");
 const now = Date.now();
 const events = [
   { seq: 3, at: now, actor: "alex", action: "run.cancel", target: "#a3f2", workspaceId: "ws-main", details: null },
@@ -31,14 +31,27 @@ describe("Audit page", () => {
 
   it("classifies production action namespaces into the correct tabs", () => {
     expect(categoryFor("run.enqueue")).toBe("runs");
-    expect(categoryFor("schedule.trigger")).toBe("runs");
     expect(categoryFor("credential.rotate")).toBe("credentials");
     expect(categoryFor("user.role")).toBe("auth");
     expect(categoryFor("user.token")).toBe("auth");
     expect(categoryFor("profile.update")).toBe("auth");
     expect(categoryFor("worker.identity.revoke")).toBe("workers");
     expect(categoryFor("workspace.member.update")).toBe("projects");
+    expect(categoryFor("sourcecontrol.push")).toBe("sourceControl");
+    expect(categoryFor("provider.installation.revoke")).toBe("sourceControl");
+    expect(categoryFor("account.link")).toBe("sourceControl");
+    expect(categoryFor("notification.sent")).toBe("notifications");
     expect(categoryFor("config.update")).toBe("system");
+  });
+
+  it("flags only actions that actually destroy or deny something", () => {
+    for (const a of ["project.delete", "project.archive", "credential.resolve_failed", "provider.installation.revoke", "workspace.member.remove", "auth.mfa.failure", "provider.event.skipped"]) {
+      expect(isDestructive(a), a).toBe(true);
+    }
+    // `unarchive` contains `archive`: a substring test painted a restore red.
+    for (const a of ["project.unarchive", "worker.identity.restore", "worker.resume", "credential.rotate", "auth.login"]) {
+      expect(isDestructive(a), a).toBe(false);
+    }
   });
 
   it("renders grouped live events, metadata, categories, and the current count", async () => {

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CreateProjectRequest, WorkspaceProjectRequest } from "@flowwright/api-contract";
 import { api } from "../api";
 import { useNotificationStore } from "../notifications";
@@ -427,10 +427,15 @@ export function useWorkerQuery(id: string) {
   });
 }
 
+const AUDIT_PAGE_SIZE = 200;
+
+/** Cursor-paged audit log; `data.pages` accumulate under "load more". */
 export function useAuditQuery() {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: queryKeys.audit,
-    queryFn: api.audit,
+    queryFn: ({ pageParam }) => api.audit({ limit: AUDIT_PAGE_SIZE, ...(pageParam ? { before: pageParam } : {}) }),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (last) => (last.length < AUDIT_PAGE_SIZE ? undefined : last[last.length - 1]?.seq),
     refetchInterval: 15000,
     staleTime: 15000,
     retry: false,

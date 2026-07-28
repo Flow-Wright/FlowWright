@@ -19,6 +19,7 @@
   "categoriesLabel": "Audit categories",
   "eventsLabel": "Audit events",
   "noMatch": "No entries match these filters.",
+  "loadMore": "Load more",
   "countAll_one": "{{count}} event",
   "countAll_other": "{{count}} events",
   "countFiltered_one": "{{count}} of {{total}} event",
@@ -35,6 +36,8 @@
     "auth": "Auth",
     "workers": "Workers",
     "projects": "Projects",
+    "sourceControl": "Source control",
+    "notifications": "Notifications",
     "system": "System"
   }
 }

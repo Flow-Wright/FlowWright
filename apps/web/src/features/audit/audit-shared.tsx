@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { AuditEventDto } from "@flowwright/api-contract";
-import { Cpu, Folder, KeyRound, Play, Settings, ShieldAlert } from "lucide-react";
+import { Bell, Cpu, Folder, GitBranch, KeyRound, Play, Settings, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { formatDate, formatRelativeTime, formatTime } from "../../i18n/format";
@@ -14,20 +14,28 @@ export type AuditCategory =
   | "auth"
   | "workers"
   | "projects"
+  | "sourceControl"
+  | "notifications"
   | "system";
 
 export function categoryFor(action: string): Exclude<AuditCategory, "all"> {
   const namespace = action.split(".", 1)[0] ?? "";
-  if (["run", "pipeline", "schedule", "trigger"].includes(namespace))
-    return "runs";
-  if (["secret", "credential"].includes(namespace)) return "credentials";
-  if (
-    ["auth", "login", "session", "token", "user", "profile"].includes(namespace)
-  )
-    return "auth";
+  if (namespace === "run") return "runs";
+  if (namespace === "credential") return "credentials";
+  if (["auth", "user", "profile"].includes(namespace)) return "auth";
   if (namespace === "worker") return "workers";
   if (["project", "workspace"].includes(namespace)) return "projects";
+  if (["sourcecontrol", "provider", "account"].includes(namespace))
+    return "sourceControl";
+  if (namespace === "notification") return "notifications";
   return "system";
+}
+
+/** Actions that destroy or deny something, styled in red. Matched on the action's
+ * LAST segment and anchored: a substring test made `project.unarchive` contain
+ * `archive`, so restoring a project rendered as a deletion. */
+export function isDestructive(action: string): boolean {
+  return /(?:^|_)(?:fail|error|delete|remov|revok|archiv|skip)/.test(action.split(".").pop() ?? "");
 }
 
 export function categoryIcon(
@@ -39,6 +47,8 @@ export function categoryIcon(
   if (category === "auth") return <ShieldAlert {...props} />;
   if (category === "workers") return <Cpu {...props} />;
   if (category === "projects") return <Folder {...props} />;
+  if (category === "sourceControl") return <GitBranch {...props} />;
+  if (category === "notifications") return <Bell {...props} />;
   return <Settings {...props} />;
 }
 
@@ -131,10 +141,12 @@ export function AuditEventRow({ event }: { event: AuditEventDto }): JSX.Element 
     auth: t("categories.auth"),
     workers: t("categories.workers"),
     projects: t("categories.projects"),
+    sourceControl: t("categories.sourceControl"),
+    notifications: t("categories.notifications"),
     system: t("categories.system"),
   };
   const details = detailsText(event.details);
-  const destructive = /fail|error|delete|remove|revoke|archive/.test(event.action);
+  const destructive = isDestructive(event.action);
   return (
     <article className={`audit-event audit-event--${category}${destructive ? " audit-event--destructive" : ""}`}>
       <span
@@ -216,6 +228,8 @@ export function useAuditFilters(events: AuditEventDto[]): AuditFilters {
     auth: t("categories.auth"),
     workers: t("categories.workers"),
     projects: t("categories.projects"),
+    sourceControl: t("categories.sourceControl"),
+    notifications: t("categories.notifications"),
     system: t("categories.system"),
   };
 
@@ -245,6 +259,8 @@ export function useAuditFilters(events: AuditEventDto[]): AuditFilters {
         "auth",
         "workers",
         "projects",
+        "sourceControl",
+        "notifications",
         "system",
       ] as AuditCategory[]
     ).filter((value) => value === "all" || present.has(value));

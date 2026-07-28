@@ -738,20 +738,23 @@ export async function deleteWorkspaceCredential(
   return deleteCredential(ctx, credentialId);
 }
 
-/** Audit records for a workspace (its lifecycle + membership events, by target).
- * A workspace admin/member can read their own workspace's trail. */
+/** Audit records carrying this workspace's id — its own lifecycle, membership,
+ * project, run and credential events. Instance-scoped rows (auth, users, config,
+ * workers) have no workspace and never appear here. Any member can read it;
+ * pages backwards by `seq` like the instance-wide trail. */
 export async function listWorkspaceAudit(
   ctx: ServiceContext,
   principal: Principal,
   id: string,
-  limit?: number
+  opts?: { limit?: number; before?: number }
 ): Promise<ServiceResult<AuditEventDto[]>> {
   const access = await readAccess(ctx, principal, id);
   if (!access.ok) return access;
   return ok(
     await listAudit(ctx, {
       workspaceId: id,
-      ...(limit !== undefined ? { limit } : {}),
+      ...(opts?.limit !== undefined ? { limit: opts.limit } : {}),
+      ...(opts?.before !== undefined ? { before: opts.before } : {}),
     })
   );
 }

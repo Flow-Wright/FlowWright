@@ -27,6 +27,7 @@ const TEMPLATES: Record<string, { subject: (d: Data) => string; line: (d: Data) 
   "security.token_created": { subject: () => "An API token was generated", line: (d) => `A new API token was generated for account ${d.userName}. If this wasn't you, contact your administrator immediately.` },
   "workspace.member.added": { subject: () => "You were added to a workspace", line: (d) => `${d.userName} was added to a workspace as ${d.role}.` },
   "workspace.member.role_changed": { subject: () => "A workspace role changed", line: (d) => `${d.userName}'s workspace role changed to ${d.role}.` },
+  "worker.heartbeat_lost": { subject: (d) => `Worker heartbeat lost: ${d.host}`, line: (d) => `Worker ${d.host} stopped sending heartbeats and may be offline.` },
 };
 
 type Data = Record<string, string>;

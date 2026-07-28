@@ -3,7 +3,7 @@
  * DB-backed and admin-managed (workspace `manageSettings`); the webhook URL is
  * write-only — encrypted at rest and never returned by any read.
  */
-import { NOTIFICATION_EVENT_CATALOG } from "./notifications.js";
+import { CHANNEL_DELIVERABLE_EVENTS } from "./notifications.js";
 import { renderWebhookPayload, sendWebhook } from "./notifications-webhook.js";
 import { encryptSecret } from "./secrets.js";
 import { recordAudit, type ServiceContext, type ServiceError, type ServiceResult } from "./services/index.js";
@@ -57,8 +57,8 @@ function parseChannelInput(body: unknown): ServiceResult<{ name?: string; format
     out.url = b.url;
   }
   if (b.events !== undefined) {
-    if (!Array.isArray(b.events) || b.events.length > 20 || !b.events.every((e) => typeof e === "string" && e in NOTIFICATION_EVENT_CATALOG)) {
-      return fail({ kind: "invalid", message: "events must be a list of known event types" });
+    if (!Array.isArray(b.events) || b.events.length > 20 || !b.events.every((e) => typeof e === "string" && CHANNEL_DELIVERABLE_EVENTS.includes(e))) {
+      return fail({ kind: "invalid", message: `events must be a list of channel-deliverable event types (${CHANNEL_DELIVERABLE_EVENTS.join(", ")})` });
     }
     out.events = b.events as string[];
   }

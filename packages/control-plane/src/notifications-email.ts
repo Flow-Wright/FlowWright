@@ -256,7 +256,7 @@ async function deliverWebhook(deps: EmailWorkerDeps, state: EmailWorkerState, d:
   if (event === null) return "suppressed"; // event pruned before delivery (theoretical)
   // Workspace + instance caps only; channels have no user scope. Mandatory
   // events never carry a workspace, so no bypass is needed here.
-  if (!state.limiters.workspace.check(`webhook:ws:${channel.workspaceId}`).allowed || !state.limiters.instance.check("email:instance").allowed) {
+  if (!state.limiters.workspace.check(`webhook:ws:${channel.workspaceId}`).allowed || !state.limiters.instance.check("webhook:instance").allowed) {
     return "rate_limited";
   }
   await sendWebhook({ fetch: deps.webhooks.fetch, secretKey: deps.webhooks.secretKey }, channel, renderWebhookPayload(channel.format, event, { externalBaseUrl: deps.externalBaseUrl }));

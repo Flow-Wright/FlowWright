@@ -21,7 +21,7 @@ export function WorkspaceActivityPage(): JSX.Element {
   const { t } = useTranslation("workspaces");
   const { t: tAudit } = useTranslation("audit");
   const auditQuery = useWorkspaceAuditQuery(ws.id, true);
-  const events = auditQuery.data ?? [];
+  const events = auditQuery.data?.pages.flat() ?? [];
   const {
     query,
     setQuery,
@@ -141,6 +141,14 @@ export function WorkspaceActivityPage(): JSX.Element {
                   />
                 </section>
               ))}
+            </div>
+          )}
+
+          {auditQuery.hasNextPage && (
+            <div className="audit-more">
+              <Button variant="secondary" onClick={() => void auditQuery.fetchNextPage()} loading={auditQuery.isFetchingNextPage} disabled={auditQuery.isFetchingNextPage}>
+                {tAudit("loadMore")}
+              </Button>
             </div>
           )}
         </>

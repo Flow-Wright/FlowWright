@@ -34,6 +34,14 @@ export const NOTIFICATION_EVENT_CATALOG = {
 
 export type NotificationEventType = keyof typeof NOTIFICATION_EVENT_CATALOG;
 
+/** Events a workspace channel can actually receive. Channels are workspace-scoped
+ * and dispatch skips any event with no workspace, so security and operational
+ * events — always emitted with `workspaceId: null` — would be accepted as a filter
+ * and then silently never delivered. */
+export const CHANNEL_DELIVERABLE_EVENTS: readonly string[] = Object.entries(NOTIFICATION_EVENT_CATALOG)
+  .filter(([, meta]) => meta.category === "run" || meta.category === "membership")
+  .map(([type]) => type);
+
 /** Categories a user can tune in preferences (security is mandatory, so not listed). */
 export const PREFERENCE_CATEGORIES = ["run", "membership", "operational"] as const;
 

@@ -916,6 +916,34 @@ describe("workspace authorization", () => {
     );
   });
 
+  it("pages a workspace's audit trail backwards by seq", async () => {
+    const a = await ws.createWorkspace(ctx(), admin, {
+      slug: "page",
+      name: "Page",
+    });
+    if (!a.ok) throw new Error("setup");
+    await ws.updateWorkspace(ctx(), admin, a.value.id, { name: "One" });
+    await ws.updateWorkspace(ctx(), admin, a.value.id, { name: "Two" });
+
+    const first = await ws.listWorkspaceAudit(ctx(), admin, a.value.id, {
+      limit: 1,
+    });
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    expect(first.value).toHaveLength(1);
+
+    const next = await ws.listWorkspaceAudit(ctx(), admin, a.value.id, {
+      limit: 1,
+      before: first.value[0]!.seq,
+    });
+    expect(next.ok).toBe(true);
+    if (!next.ok) return;
+    expect(next.value).toHaveLength(1);
+    // Strictly older, and still confined to this workspace.
+    expect(next.value[0]!.seq).toBeLessThan(first.value[0]!.seq);
+    expect(next.value[0]!.workspaceId).toBe(a.value.id);
+  });
+
   it("summarizes workspace usage: run counts by status + artifact bytes", async () => {
     const a = await ws.createWorkspace(ctx(), admin, {
       slug: "use",

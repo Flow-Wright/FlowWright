@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { useNotificationStore } from "../notifications";
 import { queryKeys, adaptivePollingInterval } from "./keys";
@@ -158,8 +158,20 @@ export function useWorkspaceQuery(id: string) {
   return useQuery({ queryKey: queryKeys.workspaceDetail(id), queryFn: () => api.workspace(id), retry: false });
 }
 
+const WORKSPACE_AUDIT_PAGE_SIZE = 200;
+
+/** Cursor-paged workspace audit log; `data.pages` accumulate under "load more". */
 export function useWorkspaceAuditQuery(id: string, enabled: boolean) {
-  return useQuery({ queryKey: queryKeys.workspaceAudit(id), queryFn: () => api.workspaceAudit(id), enabled, retry: false, refetchInterval: 15000, staleTime: 15000 });
+  return useInfiniteQuery({
+    queryKey: queryKeys.workspaceAudit(id),
+    queryFn: ({ pageParam }) => api.workspaceAudit(id, { limit: WORKSPACE_AUDIT_PAGE_SIZE, ...(pageParam ? { before: pageParam } : {}) }),
+    initialPageParam: undefined as number | undefined,
+    getNextPageParam: (last) => (last.length < WORKSPACE_AUDIT_PAGE_SIZE ? undefined : last[last.length - 1]?.seq),
+    enabled,
+    retry: false,
+    refetchInterval: 15000,
+    staleTime: 15000,
+  });
 }
 
 export function useCreateWorkspaceCredentialMutation(workspaceId: string) {

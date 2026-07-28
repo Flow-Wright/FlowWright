@@ -5,7 +5,7 @@
  * needs `workspace:create` (instance admin). Per-workspace admin authorization
  * (update, members) is enforced inside the services against the principal.
  */
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, UnauthorizedException } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Query, UnauthorizedException } from "@nestjs/common";
 import {
   addWorkspaceMember,
   createWorkspace,
@@ -152,8 +152,13 @@ export class WorkspacesController {
 
   @Get(":id/audit")
   @RequirePermission("workspace:read")
-  async audit(@Param("id") id: string, @CurrentPrincipal() principal: Principal | null): Promise<unknown> {
-    return unwrap(await listWorkspaceAudit(this.as(principal), require(principal), id));
+  async audit(@Param("id") id: string, @Query("limit") limit: string | undefined, @Query("before") before: string | undefined, @CurrentPrincipal() principal: Principal | null): Promise<unknown> {
+    return unwrap(
+      await listWorkspaceAudit(this.as(principal), require(principal), id, {
+        ...(limit !== undefined ? { limit: Number(limit) } : {}),
+        ...(before !== undefined ? { before: Number(before) } : {}),
+      })
+    );
   }
 
   @Get(":id/usage")

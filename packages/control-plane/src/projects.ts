@@ -275,7 +275,7 @@ export async function runProject(project: ProjectRow, opts: RunProjectOptions): 
     // is over its artifact storage quota, skip collection (existing data is kept).
     try {
       if (await isWorkspaceArtifactQuotaExceeded(opts.store, project.workspaceId)) {
-        await opts.store.appendAudit({ at: Date.now(), actor: opts.triggeredBy ?? "system", action: "workspace.quota.exceeded", target: project.workspaceId, details: JSON.stringify({ runId, kind: "artifacts" }) });
+        await opts.store.appendAudit({ at: Date.now(), actor: opts.triggeredBy ?? "system", action: "workspace.quota.exceeded", target: project.workspaceId, workspaceId: project.workspaceId, details: JSON.stringify({ runId, kind: "artifacts" }) });
       } else {
         const collected = await collectArtifacts({
           store: opts.artifactStore ?? new FileArtifactStore(opts.logsRoot),
@@ -426,6 +426,9 @@ function makeCredentialResolver(d: CredentialResolverDeps): StageCredentialResol
           actor: d.actor,
           action: "credential.resolve_failed",
           target: ref.id,
+          // Scoped, or the row only ever reaches the instance audit log — the
+          // workspace activity page filters on this column, not on details.
+          workspaceId: d.workspaceId,
           details: JSON.stringify({
             credentialId: cred?.id ?? null,
             name: ref.id,
@@ -500,6 +503,7 @@ function makeCredentialResolver(d: CredentialResolverDeps): StageCredentialResol
         actor: d.actor,
         action: "credential.use",
         target: cred.id,
+        workspaceId: d.workspaceId,
         details: JSON.stringify({
           credentialId: cred.id,
           name: cred.name,

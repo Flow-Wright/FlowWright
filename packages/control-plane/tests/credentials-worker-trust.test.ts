@@ -99,6 +99,9 @@ describe("worker-label-gated credential access", () => {
     expect((await store.getRun("r-deny"))?.status).toBe("failed");
     const failed = (await store.listAudit()).find((a) => a.action === "credential.resolve_failed");
     expect((failed?.details as { reason?: string })?.reason).toBe("worker_not_trusted");
+    // Scoped to the project's workspace, or it never reaches that workspace's
+    // activity page — the one place the docs send people to find this reason.
+    expect(failed?.workspaceId).toBe("ws-default");
   });
 
   it("a worker that SELF-ASSERTS the label but isn't server-trusted is denied", async () => {
@@ -115,6 +118,7 @@ describe("worker-label-gated credential access", () => {
     expect((await store.getRun("r-allow"))?.status).toBe("success");
     const use = (await store.listAudit()).find((a) => a.action === "credential.use");
     expect(use?.target).toBe("cred-prod");
+    expect(use?.workspaceId).toBe("ws-default");
     // No value leak.
     expect(JSON.stringify(await store.getRunEvents("r-allow"))).not.toContain("prod-secret");
   });

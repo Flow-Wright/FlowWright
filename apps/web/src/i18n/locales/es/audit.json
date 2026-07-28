@@ -19,6 +19,7 @@
   "categoriesLabel": "Categorías de auditoría",
   "eventsLabel": "Eventos de auditoría",
   "noMatch": "Ninguna entrada coincide con estos filtros.",
+  "loadMore": "Cargar más",
   "countAll_one": "{{count}} evento",
   "countAll_other": "{{count}} eventos",
   "countFiltered_one": "{{count}} de {{total}} evento",
@@ -35,6 +36,8 @@
     "auth": "Autenticación",
     "workers": "Agentes",
     "projects": "Proyectos",
+    "sourceControl": "Control de versiones",
+    "notifications": "Notificaciones",
     "system": "Sistema"
   }
 }

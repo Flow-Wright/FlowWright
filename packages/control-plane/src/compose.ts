@@ -12,7 +12,7 @@ import { WORKER_PROTOCOL_VERSION } from "@flowwright/api-contract";
 import { createRunQueue, type RunQueue } from "./queue.js";
 import { createLocalCheckoutMinter } from "./source-control/checkout-minter.js";
 import { createScheduler } from "./scheduler.js";
-import { hasRetentionPolicy, runGc, type RetentionPolicy } from "./gc.js";
+import { runGc, type RetentionPolicy } from "./gc.js";
 import { startNotificationDispatcher } from "./notifications.js";
 import { startWorkerHealthSweep } from "./worker-health.js";
 import { startEmailDeliveryWorker, type EmailDeliveryAdapter } from "./notifications-email.js";
@@ -130,10 +130,13 @@ export async function composeExecution(cfg: ControlPlaneConfig): Promise<Executi
   });
   const recovered = await queue.recover();
 
-  // Opt-in retention GC: enforce on startup, then on a timer.
+  // The retention sweep always runs: *run* deletion stays opt-in (a policy with no
+  // limits prunes no runs), but the 90-day notification prune rides the same sweep
+  // and is not opt-in — gating the timer on a run policy left inbox rows with an
+  // `expires_at` nothing ever enforced.
   let gcTimer: ReturnType<typeof setInterval> | undefined;
-  if (cfg.retention !== undefined && hasRetentionPolicy(cfg.retention)) {
-    const policy = cfg.retention;
+  {
+    const policy = cfg.retention ?? {};
     const sweep = async (): Promise<void> => {
       try {
         const report = await runGc(cfg.store, cfg.logsRoot, policy, Date.now(), cfg.artifactStore, cfg.logStore);

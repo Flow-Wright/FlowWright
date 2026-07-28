@@ -24,6 +24,12 @@ const CHALLENGE_PATH = "/api/auth/mfa";
 // both run exactly one scrypt — no timing oracle to enumerate usernames.
 const DUMMY_PASSWORD_HASH = hashPassword(randomBytes(32).toString("hex"));
 
+/** Audit context for the sign-in routes. They run before a principal exists, so
+ * `ctx.actor` is unset and every row would otherwise read "anonymous" — which
+ * makes an actor filter useless on exactly the events an auditor looks for.
+ * Once the account is identified, attribute the row to it. */
+const by = (ctx: ServiceContext, name: string): ServiceContext => ({ ...ctx, actor: name });
+
 export interface LoginResult {
   me: MeDto;
   cookie: string;
@@ -93,13 +99,13 @@ export async function login(ctx: ServiceContext, body: unknown, opts: CookieOpti
       expiresAt: now + CHALLENGE_TTL_MS,
       failedAttempts: 0,
     });
-    await recordAudit(ctx, "auth.mfa.challenge", user.id, { name: user.name });
+    await recordAudit(by(ctx, user.name), "auth.mfa.challenge", user.id, { name: user.name });
     return ok({ kind: "mfa_required", expiresAt: now + CHALLENGE_TTL_MS, cookie: challengeCookie(challengeToken, now + CHALLENGE_TTL_MS, opts.secure === true) });
   }
 
   // No active MFA: mint a normal (or enrollment-restricted) password session.
   const outcome = await startPasswordSession(ctx, user, now, opts);
-  await recordAudit(ctx, "auth.login", user.id, { name: user.name });
+  await recordAudit(by(ctx, user.name), "auth.login", user.id, { name: user.name });
   return ok(outcome);
 }
 
@@ -180,7 +186,7 @@ export async function register(ctx: ServiceContext, body: unknown, opts: CookieO
 
   const user = (await ctx.store.getUser(id)) ?? ({ id, name: username, role: "member", tokenHash, passwordHash: null, forcePasswordChange: false, createdAt: now, email, kind: "human", locale: null, workspaceScope: null, emailVerifiedAt: null, timezone: null, digestHour: null } as UserRow);
   const outcome = await startPasswordSession(ctx, user, now, opts);
-  await recordAudit(ctx, "user.self_register", id, { name: username, role: "member", workspace: hasDefault ? DEFAULT_WORKSPACE_ID : null });
+  await recordAudit(by(ctx, username), "user.self_register", id, { name: username, role: "member", workspace: hasDefault ? DEFAULT_WORKSPACE_ID : null });
   return ok(outcome);
 }
 
@@ -216,7 +222,7 @@ export async function completeMfa(
   if (!verified.ok) {
     const attempts = await ctx.store.bumpChallengeAttempts(challenge.id);
     if (attempts >= MAX_CHALLENGE_ATTEMPTS) await ctx.store.deleteChallenge(challenge.id);
-    await recordAudit(ctx, "auth.mfa.failure", user.id, { name: user.name });
+    await recordAudit(by(ctx, user.name), "auth.mfa.failure", user.id, { name: user.name });
     return fail(genericFail);
   }
 
@@ -234,7 +240,7 @@ export async function completeMfa(
     mfaVerifiedAt: now,
     mfaEnrollmentRequired: false,
   });
-  await recordAudit(ctx, verified.method === "password_recovery" ? "auth.mfa.recovery_used" : "auth.mfa.success", user.id, { name: user.name });
+  await recordAudit(by(ctx, user.name), verified.method === "password_recovery" ? "auth.mfa.recovery_used" : "auth.mfa.success", user.id, { name: user.name });
   const policy = await effectiveMfaPolicy(ctx.store, ctx.mfaPolicy ?? "optional");
   const state = await resolveMfaState(ctx.store, policy, user, { authMethod: verified.method, mfaVerifiedAt: now });
   const me = { ...toMe(toPrincipal(user)), mfaEnabled: state.mfaEnabled, mfaRequired: state.mfaRequired, mfaEnrollmentRequired: state.mfaEnrollmentRequired, mfaVerified: true };
@@ -332,7 +338,7 @@ export async function completeSetup(ctx: ServiceContext, body: unknown, opts: Co
     expiresAt: now + SESSION_TTL_MS,
   });
   const updated = (await ctx.store.getUser(admin.id)) ?? { ...admin, name: username, email: normalizedEmail, forcePasswordChange: false };
-  await recordAudit(ctx, "auth.setup", admin.id, { name: username });
+  await recordAudit(by(ctx, username), "auth.setup", admin.id, { name: username });
   return ok({ me: toMe(toPrincipal(updated)), cookie: sessionCookie(token, now + SESSION_TTL_MS, opts.secure === true) });
 }
 

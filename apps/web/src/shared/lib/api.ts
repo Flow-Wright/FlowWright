@@ -879,8 +879,15 @@ export const api = {
     getJson<WorkspaceUsageDto>(
       `/api/workspaces/${encodeURIComponent(id)}/usage`
     ),
-  workspaceAudit: (id: string) =>
-    getJson<AuditEventDto[]>(`/api/workspaces/${encodeURIComponent(id)}/audit`),
+  workspaceAudit: (id: string, opts: { limit?: number; before?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (opts.limit !== undefined) params.set("limit", String(opts.limit));
+    if (opts.before !== undefined) params.set("before", String(opts.before));
+    const suffix = params.size > 0 ? `?${params.toString()}` : "";
+    return getJson<AuditEventDto[]>(
+      `/api/workspaces/${encodeURIComponent(id)}/audit${suffix}`
+    );
+  },
   workspaceCredentials: (id: string) =>
     getJson<CredentialDto[]>(
       `/api/workspaces/${encodeURIComponent(id)}/credentials`
@@ -1068,10 +1075,15 @@ export const api = {
     parseApiResponse("WorkerDetailDtoSchema",
       await getJson<WorkerDetailDto>(`/api/workers/${encodeURIComponent(id)}`)
     ),
-  audit: async () =>
-    parseApiResponse("AuditLogDtoSchema",
-      await getJson<AuditEventDto[]>("/api/audit")
-    ),
+  audit: async (opts: { limit?: number; before?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (opts.limit !== undefined) params.set("limit", String(opts.limit));
+    if (opts.before !== undefined) params.set("before", String(opts.before));
+    const suffix = params.size > 0 ? `?${params.toString()}` : "";
+    return parseApiResponse("AuditLogDtoSchema",
+      await getJson<AuditEventDto[]>(`/api/audit${suffix}`)
+    );
+  },
   artifacts: async (runId: string) =>
     parseApiResponse("ArtifactListDtoSchema",
       await getJson<ArtifactDto[]>(

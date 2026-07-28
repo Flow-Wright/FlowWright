@@ -254,6 +254,10 @@ describe("channel CRUD services", () => {
   it("rejects bad input and cross-workspace access", async () => {
     expect((await createWorkspaceNotificationChannel(ctx(), admin, "ws1", { name: "x", url: "ftp://nope" })).ok).toBe(false);
     expect((await createWorkspaceNotificationChannel(ctx(), admin, "ws1", { name: "x", url: "https://ok.example", events: ["not.a.type"] })).ok).toBe(false);
+    // A real catalog event that no channel can ever receive: dispatch skips any
+    // event with no workspace, and security/operational events always have none.
+    expect((await createWorkspaceNotificationChannel(ctx(), admin, "ws1", { name: "x", url: "https://ok.example", events: ["security.password_changed"] })).ok).toBe(false);
+    expect((await createWorkspaceNotificationChannel(ctx(), admin, "ws1", { name: "x", url: "https://ok.example", events: ["worker.heartbeat_lost"] })).ok).toBe(false);
     const created = await createWorkspaceNotificationChannel(ctx(), admin, "ws1", { name: "x", url: "https://ok.example" });
     if (!created.ok) throw new Error("setup");
     await store.addWorkspace({ id: "ws2", slug: "ws2", name: "W2", createdAt: 0 });

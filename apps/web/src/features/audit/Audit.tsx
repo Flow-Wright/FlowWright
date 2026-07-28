@@ -18,7 +18,7 @@ import {
 export function Audit(): JSX.Element {
   const { t } = useTranslation("audit");
   const auditQuery = useAuditQuery();
-  const events = auditQuery.data ?? [];
+  const events = auditQuery.data?.pages.flat() ?? [];
   const {
     query,
     setQuery,
@@ -151,6 +151,14 @@ export function Audit(): JSX.Element {
                   />
                 </section>
               ))}
+            </div>
+          )}
+
+          {auditQuery.hasNextPage && (
+            <div className="audit-more">
+              <Button variant="secondary" onClick={() => void auditQuery.fetchNextPage()} loading={auditQuery.isFetchingNextPage} disabled={auditQuery.isFetchingNextPage}>
+                {t("loadMore")}
+              </Button>
             </div>
           )}
         </>

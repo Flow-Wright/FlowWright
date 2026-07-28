@@ -66,7 +66,7 @@ function WorkspaceDetail({ workspaceId }: { workspaceId: string }): JSX.Element 
         <div className="wsd-col">
           <ProjectsSection workspace={ws} />
           {ws.capabilities.manageMembers && <MembersSection workspaceId={workspaceId} />}
-          <AuditSection workspaceId={workspaceId} />
+          <AuditSection workspaceId={workspaceId} slug={ws.slug} />
         </div>
         <div className="wsd-col">
           {isAdmin && <SettingsSection workspace={ws} />}

@@ -440,13 +440,13 @@ export function CredentialsSection({ workspace }: { workspace: { id: string; slu
   );
 }
 
-export function AuditSection({ workspaceId }: { workspaceId: string }): JSX.Element | null {
+export function AuditSection({ workspaceId, slug }: { workspaceId: string; slug: string }): JSX.Element | null {
   const { t } = useTranslation("workspaces");
   const audit = useWorkspaceAuditQuery(workspaceId, true);
-  const rows = audit.data ?? [];
+  const rows = audit.data?.pages.flat() ?? [];
   if (audit.isError) return null;
   return (
-    <Section title={t("sections.activity")} flush action={<Link className="ws-manage-link" to="/admin/audit">{t("sections.fullAudit")} <ArrowRight className="icon" aria-hidden="true" /></Link>}>
+    <Section title={t("sections.activity")} flush action={<Link className="ws-manage-link" to={`/w/${encodeURIComponent(slug)}/activity`}>{t("sections.fullAudit")} <ArrowRight className="icon" aria-hidden="true" /></Link>}>
       {rows.length === 0 ? <EmptyState size="compact" title={t("sections.noActivity")} description={t("sections.noActivityDescription")} /> : (
         <DataList
           className="audit-page ws-audit-embed"

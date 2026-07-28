@@ -2103,7 +2103,7 @@ select.chip-select:hover { border-color: var(--accent); color: var(--text); }
 .ntf-dot.sev-warning { background: var(--warn, #f5a524); }
 .ntf-dot.sev-error { background: var(--bad, #e5484d); }
 .ntf-dot.sev-info { background: var(--sg-bright); }
-.inbox-more { display: flex; justify-content: center; margin-top: 16px; }
+.inbox-more, .audit-more { display: flex; justify-content: center; margin-top: 16px; }
 .email-verified-badge { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; color: var(--ok); border: 1px solid currentColor; width: fit-content; }
 .ntf-prefs .fcard-row { justify-content: flex-start; }
 .ntf-prefs .fcard-row .k { flex: 1; }
