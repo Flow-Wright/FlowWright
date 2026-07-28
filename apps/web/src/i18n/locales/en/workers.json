@@ -1,4 +1,5 @@
 {
+  "breadcrumbRoot": "Admin",
   "title": "Workers",
   "subtitle": "Execution fleet — health, load, and capacity. Drain a worker to stop it claiming new runs while in-flight ones finish.",
   "loading": "Loading workers…",

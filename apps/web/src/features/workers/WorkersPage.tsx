@@ -8,7 +8,7 @@ export function WorkersPage(): JSX.Element {
   return (
     <div className="workers-index">
       <PageHeader
-        breadcrumbs={[{ label: "Admin", to: "/admin" }, { label: "Workers" }]}
+        breadcrumbs={[{ label: t("breadcrumbRoot"), to: "/admin" }, { label: t("title") }]}
         title={t("title")}
         subtitle={t("subtitle")}
       />

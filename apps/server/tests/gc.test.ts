@@ -155,4 +155,28 @@ describe("runGc (store + disk)", () => {
       await srv.close();
     }
   });
+
+  it("manual GC deletes through the CONFIGURED artifact store, not the filesystem", async () => {
+    // On an object-store deployment the admin button used to fall back to a
+    // FileArtifactStore over logsRoot: rows and local files went, the remote
+    // bytes stayed, and the report claimed they were freed.
+    const deleted: string[] = [];
+    const artifactStore = {
+      put: async () => {},
+      open: async () => null,
+      delete: async (runId: string) => {
+        deleted.push(runId);
+      },
+    };
+    const srv: TestServer = await startTestServer({ store, logsRoot, artifactStore, retention: { keepPerProject: 1 } });
+    seed("a", 1, 50);
+    seed("b", 2, 50);
+    try {
+      const report = await (await fetch(`${srv.base}/api/admin/gc`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).json();
+      expect(report).toMatchObject({ prunedRuns: 1 });
+      expect(deleted).toEqual(["a"]);
+    } finally {
+      await srv.close();
+    }
+  });
 });

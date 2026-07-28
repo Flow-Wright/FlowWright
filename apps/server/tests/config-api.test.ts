@@ -44,7 +44,9 @@ describe("GET /api/config", () => {
       auth: { mode: "disabled", configured: false, open: true, users: 0 },
       security: { webhookConfigured: false, secretKeyConfigured: false, rateLimitConfigured: false },
       runtime: { workersMode: "delegated", concurrency: 0, workerProtocol: 1 },
-      retention: { gcAvailable: true },
+      // No retention limits set, so a sweep would prune nothing. This used to be
+      // hardcoded true; the contrast with the quota case below is the point.
+      retention: { gcAvailable: false },
     });
     expect(body.retention).not.toHaveProperty("artifactQuotaBytes");
   });

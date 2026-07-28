@@ -297,6 +297,7 @@
     "removeBody": "Las instalaciones existentes dejarán de funcionar hasta que vuelvan a configurarse. No se eliminarán los proyectos ni el historial de ejecuciones.",
     "remove": "Eliminar",
     "setupCallbackUrl": "URL de configuración/callback",
+    "accountCallbackUrl": "URL de callback de vinculación de cuenta",
     "redirectUri": "URI de redirección",
     "webhookUrl": "URL del webhook"
   },

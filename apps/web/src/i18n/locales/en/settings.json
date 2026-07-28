@@ -297,6 +297,7 @@
     "removeBody": "Existing installations stop working until reconfigured. This does not delete projects or run history.",
     "remove": "Remove",
     "setupCallbackUrl": "Setup / callback URL",
+    "accountCallbackUrl": "Account link callback URL",
     "redirectUri": "Redirect URI",
     "webhookUrl": "Webhook URL"
   },

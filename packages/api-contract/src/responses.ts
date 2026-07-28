@@ -722,6 +722,7 @@ export const SourceControlProviderConfigDtoSchema = z.object({
   baseUrl: z.string().nullable(),
   hasSecret: z.boolean(),
   callbackUrl: z.string().nullable(),
+  accountCallbackUrl: z.string().nullable(),
   webhookUrl: z.string().nullable(),
   updatedAt: z.number().nullable(),
 });

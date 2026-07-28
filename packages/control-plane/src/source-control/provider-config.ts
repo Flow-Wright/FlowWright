@@ -209,6 +209,7 @@ function toDto(
     baseUrl: row.baseUrl,
     hasSecret: row.secretCredentialId != null,
     callbackUrl: callbackUrl(ctx, row.provider, row.id),
+    accountCallbackUrl: accountCallbackUrl(ctx, row.provider, row.id),
     webhookUrl: webhookUrl(ctx, row.provider, row.id),
     updatedAt: row.updatedAt,
   };

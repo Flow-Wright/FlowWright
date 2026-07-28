@@ -424,6 +424,7 @@ function ProviderCard({ cfg }: { cfg: SourceControlProviderConfigDto }): JSX.Ele
               label={cfg.provider === "github" ? t("sourceControl.setupCallbackUrl") : t("sourceControl.redirectUri")}
               url={cfg.callbackUrl}
             />
+            <CopyUrl label={t("sourceControl.accountCallbackUrl")} url={cfg.accountCallbackUrl} />
             <CopyUrl label={t("sourceControl.webhookUrl")} url={cfg.webhookUrl} />
           </div>
           <ProviderForm provider={cfg.provider as ProviderKind} cfg={cfg} />

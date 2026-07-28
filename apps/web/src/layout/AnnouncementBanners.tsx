@@ -1,6 +1,6 @@
 /**
  * Instance-wide announcement banners, shown to every signed-in user below the top
- * bar. Content is admin-authored Markdown (rendered inert — see {@link Markdown}).
+ * bar. Content is admin-authored HTML from the rich-text editor (rendered inert).
  * Dismissal is per-device: we store the announcement's `updatedAt` in localStorage,
  * so an edit (which bumps `updatedAt`) re-shows a previously dismissed banner. No
  * server-side per-user read state.

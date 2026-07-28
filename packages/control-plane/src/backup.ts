@@ -12,7 +12,9 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import type { RunStore } from "@flowwright/runtime";
 
-export async function serveBackup(res: ServerResponse, store: RunStore): Promise<void> {
+/** Returns whether a snapshot was actually served — the caller audits the outcome,
+ * since a store with no in-process snapshot answers 501 and nothing happened. */
+export async function serveBackup(res: ServerResponse, store: RunStore): Promise<boolean> {
   const tmp = join(tmpdir(), `fw-backup-${randomBytes(8).toString("hex")}.db`);
   // Awaited: a store with no in-process snapshot (PostgreSQL) rejects here, and
   // an unobserved rejection takes the process down — after the 200 below has
@@ -22,7 +24,7 @@ export async function serveBackup(res: ServerResponse, store: RunStore): Promise
   } catch (err) {
     res.writeHead(501, { "content-type": "application/json", "cache-control": "no-cache" });
     res.end(JSON.stringify({ error: err instanceof Error ? err.message : "backup failed" }));
-    return;
+    return false;
   }
   res.writeHead(200, {
     "content-type": "application/octet-stream",
@@ -36,4 +38,5 @@ export async function serveBackup(res: ServerResponse, store: RunStore): Promise
     stream.pipe(res);
   });
   rmSync(tmp, { force: true });
+  return true;
 }

@@ -129,7 +129,7 @@ export function Workers({ variant = "page" }: WorkersProps): JSX.Element {
     return (
       <>
         <Button variant="secondary" size="sm" disabled={drainPending} onClick={() => void drain(worker)}>{worker.status === "draining" ? t("resume") : t("drain")}</Button>
-        {worker.status === "stale" && <Button variant="danger" size="sm" disabled={removePending} onClick={() => void remove(worker)}>{t("remove")}</Button>}
+        {(worker.status === "stale" || worker.status === "incompatible") && <Button variant="danger" size="sm" disabled={removePending} onClick={() => void remove(worker)}>{t("remove")}</Button>}
       </>
     );
   };

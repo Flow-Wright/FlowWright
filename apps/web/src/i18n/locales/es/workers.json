@@ -1,4 +1,5 @@
 {
+  "breadcrumbRoot": "Administración",
   "title": "Agentes",
   "subtitle": "Flota de ejecución: estado, carga y capacidad. Vacía un agente para impedir que reclame nuevas ejecuciones mientras terminan las que ya están en curso.",
   "loading": "Cargando los agentes…",

@@ -1,6 +1,6 @@
 /**
- * Instance-wide announcement banners. Admins author Markdown messages (optionally
- * scheduled and dismissible) that render as banners to every signed-in user. This
+ * Instance-wide announcement banners. Admins author rich-text messages, stored as
+ * HTML (optionally scheduled and dismissible), that render to every signed-in user. This
  * service stops at storage + safe administration; rendering is the web app's job
  * and access control is enforced by the controller's permission guards.
  */
@@ -57,20 +57,37 @@ export async function createAnnouncement(ctx: ServiceContext, body: unknown): Pr
   return ok(toDto(row));
 }
 
+/** Order-insensitive comparison — the editor round-trips the role list. */
+function sameRoles(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && [...a].sort().join() === [...b].sort().join();
+}
+
 export async function updateAnnouncement(ctx: ServiceContext, id: string, body: unknown): Promise<ServiceResult<AnnouncementDto>> {
   const parsed = parseAnnouncementUpdateRequest(body);
   if (!parsed.ok) return invalid(parsed.error.error);
   const req = parsed.value;
+  const current = await ctx.store.getAnnouncement(id);
+  if (current === null) return notFound("announcement not found");
+
+  // Only fields whose value actually differs. `updatedAt` is the dismissal key
+  // (see AnnouncementBanners), so bumping it on every PATCH meant opening a
+  // banner in the editor and saving it untouched re-showed it instance-wide to
+  // everyone who had dismissed it.
+  const changed = {
+    ...(req.title !== undefined && req.title !== current.title ? { title: req.title } : {}),
+    ...(req.body !== undefined && req.body !== current.body ? { body: req.body } : {}),
+    ...(req.level !== undefined && req.level !== current.level ? { level: req.level } : {}),
+    ...(req.enabled !== undefined && req.enabled !== current.enabled ? { enabled: req.enabled } : {}),
+    ...(req.dismissible !== undefined && req.dismissible !== current.dismissible ? { dismissible: req.dismissible } : {}),
+    ...(req.priority !== undefined && req.priority !== current.priority ? { priority: req.priority } : {}),
+    ...(req.targetRoles !== undefined && !sameRoles(req.targetRoles, current.targetRoles) ? { targetRoles: req.targetRoles } : {}),
+    ...(req.startsAt !== undefined && req.startsAt !== current.startsAt ? { startsAt: req.startsAt } : {}),
+    ...(req.endsAt !== undefined && req.endsAt !== current.endsAt ? { endsAt: req.endsAt } : {}),
+  };
+  if (Object.keys(changed).length === 0) return ok(toDto(current));
+
   const updated = await ctx.store.updateAnnouncement(id, {
-    ...(req.title !== undefined ? { title: req.title } : {}),
-    ...(req.body !== undefined ? { body: req.body } : {}),
-    ...(req.level !== undefined ? { level: req.level } : {}),
-    ...(req.enabled !== undefined ? { enabled: req.enabled } : {}),
-    ...(req.dismissible !== undefined ? { dismissible: req.dismissible } : {}),
-    ...(req.priority !== undefined ? { priority: req.priority } : {}),
-    ...(req.targetRoles !== undefined ? { targetRoles: req.targetRoles } : {}),
-    ...(req.startsAt !== undefined ? { startsAt: req.startsAt } : {}),
-    ...(req.endsAt !== undefined ? { endsAt: req.endsAt } : {}),
+    ...changed,
     updatedAt: now(ctx),
     updatedBy: ctx.actor ?? "anonymous",
   });

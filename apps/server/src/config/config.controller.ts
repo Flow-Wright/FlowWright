@@ -20,6 +20,7 @@ import {
   effectiveOnboardingDismissed,
   effectiveRetentionPolicy,
   effectiveTheme,
+  hasRetentionPolicy,
   serverConfigSources,
   updateServerConfig,
   type AuthMode,
@@ -123,7 +124,10 @@ export class ConfigController {
         ...(ret.maxArtifactBytes !== undefined ? { artifactQuotaBytes: ret.maxArtifactBytes } : {}),
         ...(ret.keepPerProject !== undefined ? { keepPerProject: ret.keepPerProject } : {}),
         ...(ret.maxAgeMs !== undefined ? { maxAgeDays: Math.round(ret.maxAgeMs / DAY_MS) } : {}),
-        gcAvailable: true,
+        // Whether a sweep would prune anything: run deletion is opt-in, so with
+        // no limits set GC is a no-op. Hardcoding true made the Storage tab's
+        // status field and the Run-GC disabled state both meaningless.
+        gcAvailable: hasRetentionPolicy(ret),
       },
       ui: {
         defaultTheme: await effectiveTheme(this.store, this.facts.defaultTheme),

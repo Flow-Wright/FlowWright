@@ -1120,6 +1120,10 @@ export interface SourceControlProviderConfigDto {
   /** Provider setup/OAuth callback URL to configure in the provider app, derived from
    * `externalBaseUrl`; null when it is unset. */
   callbackUrl: string | null;
+  /** OAuth callback for the user account-link flow. A separate URL from
+   * `callbackUrl`, and the provider app must have BOTH registered — an app with
+   * only the install callback links installations fine and fails account linking. */
+  accountCallbackUrl: string | null;
   /** Provider webhook URL to configure in the provider app; null when unset. */
   webhookUrl: string | null;
   updatedAt: number | null;
