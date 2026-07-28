@@ -24,6 +24,12 @@ export class WebhooksController {
   @Public()
   receive(@Param("provider") provider: string, @Req() req: FastifyRequest, @Res() reply: FastifyReply): void {
     reply.hijack();
-    ingestWebhook(req.raw, rawBodyOf(req), reply.raw, { ctx: this.ctx, logger: reqLog(req.raw) }, provider, this.webhookSecret);
+    // Hijacked, so an unhandled rejection would leave the provider waiting for a
+    // response that never comes — and it retries on 5xx, which is what we want.
+    void ingestWebhook(req.raw, rawBodyOf(req), reply.raw, { ctx: this.ctx, logger: reqLog(req.raw) }, provider, this.webhookSecret).catch((e: unknown) => {
+      reqLog(req.raw).error("webhook.ingest_error", { provider, error: e instanceof Error ? e.message : String(e) });
+      if (!reply.raw.headersSent) reply.raw.writeHead(500, { "content-type": "application/json" });
+      reply.raw.end();
+    });
   }
 }

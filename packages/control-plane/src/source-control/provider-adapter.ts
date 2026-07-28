@@ -176,8 +176,10 @@ export interface SourceControlEvent {
   changeNumber?: number;
   /** Short branch name for a push (derived from `ref`), for multibranch routing/scan. */
   branch?: string;
-  /** True when a push deletes the ref (branch/tag removed) — auto-onboarding archives
-   * the branch-project. */
+  /** True when a push deletes the ref (branch/tag removed). Reserved: no adapter
+   * sets it and nothing reads it. A deleted branch is reconciled by the periodic
+   * full scan, not by its own event — the event-time scan is repo-scoped and
+   * cannot archive. */
   deleted?: boolean;
   sender: { id: string; login: string };
   /** True when the event originates from a fork (untrusted-code boundary). */

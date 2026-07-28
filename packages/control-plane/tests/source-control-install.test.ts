@@ -26,6 +26,7 @@ import {
   beginInstallForInstance,
   completeInstallCallback,
   connectInstallation,
+  setInstallationScan,
 } from "../src/provider-installations.js";
 import {
   linkProjectRepository,
@@ -365,5 +366,27 @@ describe("checkout credential resolve", () => {
     );
     expect(cred.ok).toBe(false);
     if (!cred.ok) expect(cred.error.kind).toBe("not_found");
+  });
+});
+
+describe("scan configuration", () => {
+  it("keeps a branch filter the caller didn't send", async () => {
+    const wsr = await ws.createWorkspace(ctx(), admin, { slug: "bf", name: "BF" });
+    if (!wsr.ok) throw new Error("ws");
+    const inst = await connectInstallation(ctx(), userActor(admin), wsr.value.id, "fake", { providerInstallationId: "gh-a" }, { autoScan: true, branchFilter: "release/*" });
+    if (!inst.ok) throw new Error("inst");
+    expect((await store.getProviderInstallation(inst.value.id))?.branchFilter).toBe("release/*");
+
+    // The scan toggles send only the flag they changed. Coercing an absent
+    // branchFilter to null wiped a filter with no UI to restore it.
+    // An org install is rebound to its own workspace, so use the one it reports.
+    const owner = (await store.getProviderInstallation(inst.value.id))!.workspaceId;
+    const res = await setInstallationScan(ctx(), userActor(admin), owner, inst.value.id, { autoScanEnabled: true, pipelinePath: null, syncMembers: true });
+    expect(res.ok).toBe(true);
+    expect((await store.getProviderInstallation(inst.value.id))?.branchFilter).toBe("release/*");
+
+    // An explicit null still clears it.
+    await setInstallationScan(ctx(), userActor(admin), owner, inst.value.id, { autoScanEnabled: true, pipelinePath: null, branchFilter: null });
+    expect((await store.getProviderInstallation(inst.value.id))?.branchFilter).toBeNull();
   });
 });

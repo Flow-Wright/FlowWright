@@ -403,7 +403,10 @@ export async function setInstallationScan(
   await ctx.store.setProviderInstallationScan(installationId, {
     autoScanEnabled: body.autoScanEnabled,
     pipelinePath: body.pipelinePath ?? null,
-    branchFilter: body.branchFilter ?? null,
+    // Absent means "leave it alone"; only an explicit null clears it. The scan
+    // toggles send just the flag they changed, and coercing the absent field to
+    // null silently wiped a filter that has no UI to restore it.
+    branchFilter: body.branchFilter === undefined ? authz.value.installation.branchFilter : body.branchFilter,
     ...(body.discoverPullRequests !== undefined ? { discoverPullRequests: body.discoverPullRequests } : {}),
     ...(body.syncMembers !== undefined ? { syncMembers: body.syncMembers } : {}),
     updatedAt: now(ctx),

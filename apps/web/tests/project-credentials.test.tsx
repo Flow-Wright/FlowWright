@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const createCredential = vi.fn().mockResolvedValue({ id: "cred-2", name: "TOKEN" });
@@ -17,6 +17,9 @@ vi.mock("../src/shared/lib/api", async (importOriginal) => {
     ...actual,
     api: {
       ...actual.api,
+      // The screen now reads the caller's permissions: create/rotate/delete here
+      // go through the instance-wide credential routes.
+      me: vi.fn().mockResolvedValue({ authenticated: true, open: false, id: "u-admin", name: "alice", role: "admin", permissions: ["credential:read", "credential:write"] }),
       listCredentials: (projectId?: string) => (listCredentials(projectId), Promise.resolve(CREDS)),
       createCredential,
       deleteCredential,
@@ -53,7 +56,8 @@ describe("ProjectCredentials (full parity)", () => {
     await screen.findByText("NPM");
     fireEvent.click(screen.getByRole("button", { name: /New credential/ }));
     // The scope picker is replaced by a fixed project indicator.
-    expect(await screen.findByText(/Project · Web/)).toBeTruthy();
+    // The list rows now carry the scope name too, so look inside the dialog.
+    expect(await within(await screen.findByRole("dialog")).findByText(/Project · Web/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Credential name"), { target: { value: "TOKEN" } });
     fireEvent.change(screen.getByLabelText("Value"), { target: { value: "s3cr3t" } });
     fireEvent.click(screen.getByRole("button", { name: "Create credential" }));

@@ -1,7 +1,7 @@
 /**
- * Project triggers: schedules now; webhook/provider triggers later.
- * The schedule itself is edited under Configuration; this surface summarizes how
- * the project is triggered.
+ * Everything that can start a run for this project. The cron schedule is edited
+ * under Configuration and summarized here; the push / tag / pull-request policy
+ * is edited in place, on the repository link below.
  */
 import { Clock } from "lucide-react";
 import { useProjectOutlet } from "./ProjectLayout";

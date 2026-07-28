@@ -3,8 +3,8 @@
  *
  * Rendered on the project Triggers/Source surface. A workspace admin picks an
  * installation, searches its repositories, and links one by immutable id; the
- * trigger policy (push/PR/tag) is edited here too. Triggers take effect once
- * webhook ingestion lands in.
+ * trigger policy (push/PR/tag) is edited here too. Triggers fire on verified
+ * webhook deliveries from that installation.
  */
 import { useState } from "react";
 import { InstallationAvatar } from "./InstallationAvatar";

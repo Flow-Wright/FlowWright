@@ -187,7 +187,9 @@ const ProviderBackedCredentialSchema = z.object({
   provider: z.enum(["env", "file", "vault"]),
   providerRef: nonEmpty("providerRef"),
   allowedWorkerLabels: workerLabels,
-});
+  // Strict: this arm is tried first, so without it a body carrying both
+  // `provider` and `value` matched here and the secret was stripped in silence.
+}).strict();
 
 export const CreateCredentialRequestSchema = z.union([ProviderBackedCredentialSchema, BuiltinCredentialSchema]);
 

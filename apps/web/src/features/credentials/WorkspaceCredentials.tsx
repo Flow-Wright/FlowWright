@@ -29,7 +29,7 @@ export function WorkspaceCredentials({ workspace }: { workspace: { id: string; n
       subtitleKey="subtitle"
       deleteTitleKey="deleteScopedTitle"
       deleteBodyKey="deleteWorkspaceBody"
-      renderScope={(c) => t("scope.workspace", { name: c.provider })}
+      renderScope={() => t("scope.workspace", { name: workspace.name })}
       detailProjectName={() => undefined}
       onDelete={(id) => deleteCredential.mutate(id)}
       onRotateClose={() => void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceCredentials(workspace.id) })}

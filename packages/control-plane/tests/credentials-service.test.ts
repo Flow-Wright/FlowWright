@@ -376,3 +376,22 @@ describe("credential worker trust + key rotation", () => {
     expect((await store.getCredential("cred-ext"))?.valueEnc).toBeNull();
   });
 });
+
+it("refuses to rotate a provider-backed credential", async () => {
+  const created = await createCredential(ctx, {
+    name: "vault-token",
+    type: "secretText",
+    scope: { kind: "instance" },
+    provider: "env",
+    providerRef: "VAULT_TOKEN",
+  });
+  if (!created.ok) throw new Error("create failed");
+
+  // Rotation writes an encrypted value; on a provider-backed row nothing would
+  // ever read it, and the resolver keeps calling the external provider.
+  const rotated = await rotateCredential(ctx, created.value.id, { type: "secretText", value: "ignored" });
+  expect(rotated).toMatchObject({ ok: false, error: { kind: "conflict", code: "credentials.providerBacked" } });
+
+  const row = await store.getCredential(created.value.id);
+  expect(row?.valueEnc ?? null).toBeNull();
+});

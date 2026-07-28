@@ -494,8 +494,8 @@ function makeCredentialResolver(d: CredentialResolverDeps): StageCredentialResol
           values.push(f["passphrase"]);
         }
       }
-      d.store.touchCredentialUse(cred.id, Date.now());
-      d.store.appendAudit({
+      await d.store.touchCredentialUse(cred.id, Date.now());
+      await d.store.appendAudit({
         at: Date.now(),
         actor: d.actor,
         action: "credential.use",

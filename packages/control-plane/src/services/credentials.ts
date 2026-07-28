@@ -297,6 +297,13 @@ export async function rotateCredential(
     });
   const parsed = parseRotateCredentialRequest(body);
   if (!parsed.ok) return fail({ kind: "invalid", message: parsed.error.error });
+  if (cred.provider !== "builtin")
+    return fail({
+      kind: "conflict",
+      message: `"${cred.name}" is backed by the ${cred.provider} provider — rotate it there, or delete and recreate it`,
+      code: "credentials.providerBacked",
+      params: { provider: cred.provider },
+    });
   if (parsed.value.type !== cred.type)
     return fail({
       kind: "invalid",

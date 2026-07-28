@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const createWorkspaceCredential = vi.fn().mockResolvedValue(undefined);
@@ -45,7 +45,8 @@ describe("WorkspaceCredentials (full parity)", () => {
     expect(await screen.findByText("NPM")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /New credential/ }));
     // The scope picker is replaced by a fixed workspace indicator.
-    expect(await screen.findByText(/Workspace · Team A/)).toBeTruthy();
+    // The list rows now carry the scope name too, so look inside the dialog.
+    expect(await within(await screen.findByRole("dialog")).findByText(/Workspace · Team A/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Credential name"), { target: { value: "TOKEN" } });
     fireEvent.change(screen.getByLabelText("Value"), { target: { value: "s3cr3t" } });
     fireEvent.click(screen.getByRole("button", { name: "Create credential" }));

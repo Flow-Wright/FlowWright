@@ -86,7 +86,9 @@ export class ProviderInstallationsController {
     return unwrap(await setInstallationScan(this.as(p), userActor(p), workspaceId, installationId, {
       autoScanEnabled: body?.autoScanEnabled === true,
       pipelinePath: typeof body?.pipelinePath === "string" && body.pipelinePath.trim() !== "" ? body.pipelinePath.trim() : null,
-      branchFilter: typeof body?.branchFilter === "string" && body.branchFilter.trim() !== "" ? body.branchFilter.trim() : null,
+      ...(body?.branchFilter !== undefined
+        ? { branchFilter: typeof body.branchFilter === "string" && body.branchFilter.trim() !== "" ? body.branchFilter.trim() : null }
+        : {}),
       ...(body?.discoverPullRequests !== undefined ? { discoverPullRequests: body.discoverPullRequests === true } : {}),
       ...(body?.syncMembers !== undefined ? { syncMembers: body.syncMembers === true } : {}),
     }));
