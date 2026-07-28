@@ -2,7 +2,7 @@
  * Run routes on the Nest host. Each handler is a thin boundary over the
  * framework-independent read services and application services.
  */
-import { Controller, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, Post, Query, Req, Res } from "@nestjs/common";
+import { Controller, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, Post, Query, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { RunStore } from "@flowwright/runtime";
 import {
@@ -70,8 +70,9 @@ export class RunsController {
    * with the session cookie (carried by same-origin `EventSource`), and
    * CLI/automation authenticate with a bearer token.
    *
-   * Whole-run log download and per-stage log paging remain on the FallbackController
-   * via `handleDashboard` (unauth read parity, pending a broader read-gating policy).
+   * Whole-run log download and per-stage log paging live on the FallbackController
+   * via `handleDashboard`; that controller authenticates and authorizes both with
+   * `authorizeRunAction`, so they are gated to the same standard as this route.
    */
   @Get(":id/events")
   @RequirePermission("run:read")
@@ -169,6 +170,6 @@ export class RunsController {
 }
 
 function requirePrincipal(principal: Principal | null): Principal {
-  if (principal === null) throw new Error("unauthenticated");
+  if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
   return principal;
 }

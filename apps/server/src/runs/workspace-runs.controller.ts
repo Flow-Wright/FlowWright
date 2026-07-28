@@ -5,7 +5,7 @@
  * `/api/runs/:id` endpoints, so the canonical web URL carries workspace context
  * without duplicating every run sub-route here.
  */
-import { Controller, Get, Inject, Param, Query } from "@nestjs/common";
+import { Controller, Get, Inject, Param, Query, UnauthorizedException } from "@nestjs/common";
 import { listWorkspaceRuns, searchWorkspaceRuns, userActor, type Principal, type ServiceContext } from "@flowwright/control-plane";
 import { SERVICE_CTX } from "../common/tokens.js";
 import { unwrap } from "../common/service-result.js";
@@ -56,6 +56,6 @@ export class WorkspaceRunsController {
 }
 
 function requirePrincipal(principal: Principal | null): Principal {
-  if (principal === null) throw new Error("unauthenticated");
+  if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
   return principal;
 }

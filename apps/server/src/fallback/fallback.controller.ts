@@ -1,16 +1,18 @@
 /**
  * Catch-all that delegates every otherwise-unmatched request to `handleDashboard`.
  * This reuses the framework-independent read/static layer:
- *   - the static web app (apps/web/dist) with SPA fallback, or the embedded UI;
+ *   - the static web app (apps/web/dist) with SPA fallback;
  *   - live run events as SSE (and the JSON poll variant);
  *   - whole-run log download and per-stage log paging.
  * Anything `handleDashboard` declines becomes `{ error: "not found" }`.
  *
  * Registered as a wildcard route, so Fastify's specificity rules let every real
  * controller route win; only genuine misses reach here. The global guards still
- * run but pass (no `@RequirePermission`), matching the open read surface.
+ * run: `PermissionGuard` 401s any unauthenticated `/api/` request even without a
+ * `@RequirePermission`, and the two log routes below are authorized explicitly.
+ * Nothing here is an open read surface.
  */
-import { All, Controller, Inject, Req, Res } from "@nestjs/common";
+import { All, Controller, Inject, Req, Res, UnauthorizedException } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { createReadStream } from "node:fs";
 import { extname, resolve } from "node:path";
@@ -82,7 +84,7 @@ export class FallbackController {
     }
     const runMatch = /^\/api\/runs\/([^/]+)\/(?:logs\/download|stages\/[^/]+\/log)$/.exec(path);
     if (runMatch) {
-      if (principal === null) throw new Error("unauthenticated");
+      if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
       unwrap(await authorizeRunAction(this.ctx, userActor(principal), decodeURIComponent(runMatch[1]!), "read"));
     }
     reply.hijack();

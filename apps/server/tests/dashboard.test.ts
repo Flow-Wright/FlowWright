@@ -40,9 +40,13 @@ afterEach(async () => {
 });
 
 describe("dashboard handler", () => {
-  it("serves the embedded SPA fallback and an empty run list", async () => {
+  it("404s at / with no web build, and still answers the API", async () => {
     await start();
-    expect(await (await fetch(`${base}/`)).text()).toContain("FlowWright");
+    // There is no embedded fallback SPA: without apps/web/dist there is nothing
+    // to serve at `/`, and the handler declines rather than shipping a stand-in.
+    const root = await fetch(`${base}/`);
+    expect(root.status).toBe(404);
+    expect(await root.json()).toEqual({ error: "not found" });
     expect(await (await fetch(`${base}/api/runs`)).json()).toEqual([]);
   });
 

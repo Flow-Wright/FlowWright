@@ -134,12 +134,10 @@ describe("project API", () => {
     expect(detail.runs.length).toBe(1);
   });
 
-  it("serves the multi-project SPA at /", async () => {
+  it("404s at / when no web app is built", async () => {
     const base = await start();
-    const html = await (await fetch(`${base}/`)).text();
-    expect(html).toContain("FlowWright");
-    expect(html).toContain("Projects");
-    expect(html).toContain("/projects");
+    const root = await fetch(`${base}/`);
+    expect(root.status).toBe(404);
   });
 
   it("requires a token to create or run projects when configured", async () => {

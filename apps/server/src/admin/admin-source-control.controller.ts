@@ -6,7 +6,7 @@
  * the callback/webhook URLs derived from `externalBaseUrl` for the admin to configure
  * in the provider's app settings.
  */
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, UnauthorizedException } from "@nestjs/common";
 import {
   beginInstallForInstance,
   createProviderConfig,
@@ -71,7 +71,7 @@ export class AdminSourceControlController {
   @Post(":id/install-url")
   @HttpCode(200)
   async installUrl(@Param("id") id: string, @CurrentPrincipal() principal: Principal | null): Promise<unknown> {
-    if (principal === null) throw new Error("unauthenticated");
+    if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
     return unwrap(await beginInstallForInstance(this.as(principal), userActor(principal), id));
   }
 

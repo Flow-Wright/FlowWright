@@ -5,7 +5,7 @@
  * needs `workspace:create` (instance admin). Per-workspace admin authorization
  * (update, members) is enforced inside the services against the principal.
  */
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, UnauthorizedException } from "@nestjs/common";
 import {
   addWorkspaceMember,
   createWorkspace,
@@ -172,6 +172,6 @@ export class WorkspacesController {
 /** Workspace routes always run behind the auth guard (a `workspace:*` permission),
  * so a principal is present; this narrows the type and is a defensive fallback. */
 function require(principal: Principal | null): Principal {
-  if (principal === null) throw new Error("unauthenticated");
+  if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
   return principal;
 }

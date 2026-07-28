@@ -3,7 +3,7 @@
  * queue stats. Queue-backed metrics degrade to zeros when no queue is configured;
  * worker metrics and storage figures are store-backed.
  */
-import { Controller, Get, Inject, Query, Res, UseGuards } from "@nestjs/common";
+import { Controller, Get, Inject, Query, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 import { collectMetrics, listWorkers, metricsSummary, queueStats, renderPrometheus, searchRuns, storageUsage, type Principal, type RetentionPolicy, type ServiceContext } from "@flowwright/control-plane";
 import { RETENTION, SERVICE_CTX } from "../common/tokens.js";
@@ -79,6 +79,6 @@ export class SystemController {
 }
 
 function requirePrincipal(principal: Principal | null): Principal {
-  if (principal === null) throw new Error("unauthenticated");
+  if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
   return principal;
 }

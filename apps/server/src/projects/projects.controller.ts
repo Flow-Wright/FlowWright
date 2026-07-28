@@ -4,7 +4,7 @@
  * `@RequirePermission` and threads the caller's audit actor into the
  * `ServiceContext`.
  */
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Req, Res, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Req, Res, UnauthorizedException, UseInterceptors } from "@nestjs/common";
 import type { CallHandler, ExecutionContext, NestInterceptor } from "@nestjs/common";
 import type { Observable } from "rxjs";
 import type { FastifyReply, FastifyRequest } from "fastify";
@@ -103,6 +103,6 @@ export class ProjectsController {
 }
 
 function requirePrincipal(principal: Principal | null): Principal {
-  if (principal === null) throw new Error("unauthenticated");
+  if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
   return principal;
 }

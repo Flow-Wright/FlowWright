@@ -1,7 +1,6 @@
 /**
  * Read-only dashboard handler over a run store: the SPA at `/` plus
- * `GET /api/runs` and `GET /api/runs/:id` (run + stages + logs). Used by both
- * `flow serve` (local) and the Nest server host.
+ * `GET /api/runs` and `GET /api/runs/:id` (run + stages + logs). Used by the Nest server host.
  */
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createReadStream } from "node:fs";
@@ -13,7 +12,6 @@ import { DEFAULT_LOG_LIMIT, MAX_LOG_LIMIT, readStageLogChunk, streamRunLogs } fr
 import { buildRunDetail, buildRunEventsPage, isTerminal } from "./reads.js";
 import type { MetricsRegistry } from "./metrics-registry.js";
 import type { EventNotifier } from "./event-notifier.js";
-import { UI_HTML } from "./ui.js";
 
 export function json(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { "content-type": "application/json" });
@@ -22,8 +20,8 @@ export function json(res: ServerResponse, status: number, body: unknown): void {
 
 /**
  * Handle a dashboard GET route. Returns true if it handled the request.
- * `webRoot` (the built `apps/web/dist`) is served when present; otherwise the
- * embedded prototype SPA ({@link UI_HTML}) is the zero-build fallback.
+ * `webRoot` (the built `apps/web/dist`) is served when present; without a build
+ * there is no web app to serve and the caller renders a 404.
  */
 export async function handleDashboard(req: IncomingMessage, res: ServerResponse, store: RunStore, logsRoot: string, webRoot?: string): Promise<boolean> {
   if (req.method !== "GET") return false;
@@ -48,7 +46,9 @@ export async function handleDashboard(req: IncomingMessage, res: ServerResponse,
       json(res, 404, { error: "run not found" });
       return true;
     }
-    void streamRunLogs(res, new FileLogStore(logsRoot), id, await store.getStages(id));
+    // streamRunLogs writes its 200 before the first stage read, so a later
+    // failure can only be ended, not answered — a second writeHead would throw.
+    void streamRunLogs(res, new FileLogStore(logsRoot), id, await store.getStages(id)).catch(() => res.end());
     return true;
   }
 
@@ -80,16 +80,9 @@ export async function handleDashboard(req: IncomingMessage, res: ServerResponse,
     return true;
   }
 
-  // Static web app (built apps/web/dist) for any non-API GET, with the embedded
-  // prototype as fallback when no build is present.
-  if (!path.startsWith("/api/")) {
-    if (webRoot !== undefined && await serveWeb(webRoot, path, res)) return true;
-    if (path === "/" || path === "/index.html") {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end(UI_HTML);
-      return true;
-    }
-  }
+  // Static web app (built apps/web/dist) for any non-API GET. Without a build
+  // there is nothing to serve: the caller turns `false` into a 404.
+  if (!path.startsWith("/api/") && webRoot !== undefined && (await serveWeb(webRoot, path, res))) return true;
   return false;
 }
 

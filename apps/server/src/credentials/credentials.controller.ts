@@ -4,7 +4,7 @@
  * `credential:write`. Stored values are never returned — only metadata. Each
  * mutation threads the caller's audit actor into the `ServiceContext`.
  */
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Query } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Inject, NotFoundException, Param, Patch, Post, Query, UnauthorizedException } from "@nestjs/common";
 import {
   createCredential,
   deleteCredential,
@@ -53,7 +53,12 @@ export class CredentialsController {
   @Get(":id")
   @RequirePermission("credential:read")
   async detail(@Param("id") id: string, @CurrentPrincipal() principal: Principal | null): Promise<unknown> {
-    unwrap(await authorizeCredentialAction(this.ctx, userActor(requirePrincipal(principal)), id));
+    // `list` hides a credential the caller can't act on by filtering on this same
+    // predicate. Propagating the underlying 403 here would confirm the id exists
+    // for exactly the rows the list omitted — a member or viewer of the owning
+    // workspace, and an admin of an archived one. Detail and list answer alike.
+    const access = await authorizeCredentialAction(this.ctx, userActor(requirePrincipal(principal)), id);
+    if (!access.ok) throw new NotFoundException({ error: "credential not found" });
     return unwrap(await getCredentialDetail(this.ctx, id));
   }
 
@@ -108,6 +113,6 @@ export class CredentialsController {
 }
 
 function requirePrincipal(principal: Principal | null): Principal {
-  if (principal === null) throw new Error("unauthenticated");
+  if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
   return principal;
 }

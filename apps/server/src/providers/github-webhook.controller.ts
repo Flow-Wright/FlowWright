@@ -35,6 +35,13 @@ export class GitHubWebhookController {
 
   private ingest(req: FastifyRequest, reply: FastifyReply, configId: string): void {
     reply.hijack();
-    void ingestProviderWebhook(req.raw, rawBodyOf(req), reply.raw, { ctx: this.ctx, logger: reqLog(req.raw) }, configId);
+    // The reply is hijacked, so an unhandled rejection here would leave the
+    // provider waiting for a response that never comes — and it retries on 5xx,
+    // which is the outcome we want when ingestion fails before it can answer.
+    void ingestProviderWebhook(req.raw, rawBodyOf(req), reply.raw, { ctx: this.ctx, logger: reqLog(req.raw) }, configId).catch((e: unknown) => {
+      reqLog(req.raw).error("provider.webhook.ingest_error", { error: e instanceof Error ? e.message : String(e) });
+      if (!reply.raw.headersSent) reply.raw.writeHead(500, { "content-type": "application/json" });
+      reply.raw.end();
+    });
   }
 }

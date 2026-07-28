@@ -59,6 +59,57 @@ describe("workspace-scoped service accounts", () => {
     if (!inB.ok) expect(inB.error.kind).toBe("not_found");
   });
 
+  it("keeps a scoped account out of another workspace even when granted membership there", async () => {
+    const a = await ws.createWorkspace(ctx(), admin, { slug: "a", name: "A" });
+    const b = await ws.createWorkspace(ctx(), admin, { slug: "b", name: "B" });
+    if (!a.ok || !b.ok) throw new Error("setup failed");
+    const created = await createServiceAccount(ctx(), { name: "ci-bot", workspaceScope: a.value.id, workspaceRole: "workspace_member" });
+    if (!created.ok) throw new Error("create failed");
+    const p = await principalOf(created.value.id);
+
+    // The grant `addWorkspaceMember` now refuses, written straight to the store so
+    // the read paths are tested even against a row that predates that guard.
+    await store.setWorkspaceMember({ workspaceId: b.value.id, userId: p.id, role: "workspace_member", createdAt: 2 });
+
+    // Scope wins over membership on every read, not just the ones that happen to
+    // route through workspace-access.ts.
+    const reads = {
+      getWorkspace: await ws.getWorkspace(ctx(), p, b.value.id),
+      listWorkspaceMembers: await ws.listWorkspaceMembers(ctx(), p, b.value.id),
+      listWorkspaceAudit: await ws.listWorkspaceAudit(ctx(), p, b.value.id),
+      getWorkspaceUsage: await ws.getWorkspaceUsage(ctx(), p, b.value.id),
+      workspaceMetricsSummary: await ws.workspaceMetricsSummary(ctx(), p, b.value.id),
+    };
+    for (const [name, result] of Object.entries(reads)) {
+      expect(result.ok, `${name} leaked workspace B`).toBe(false);
+      if (!result.ok) expect(result.error.kind, name).toBe("not_found");
+    }
+
+    // …and B never appears in the account's own workspace list.
+    const visible = await ws.listWorkspaces(ctx(), p);
+    expect(visible.map((w) => w.id)).toEqual([a.value.id]);
+
+    // Its own workspace still works.
+    const inA = await ws.getWorkspace(ctx(), p, a.value.id);
+    expect(inA.ok).toBe(true);
+  });
+
+  it("refuses to add a scoped account as a member of another workspace", async () => {
+    const a = await ws.createWorkspace(ctx(), admin, { slug: "a", name: "A" });
+    const b = await ws.createWorkspace(ctx(), admin, { slug: "b", name: "B" });
+    if (!a.ok || !b.ok) throw new Error("setup failed");
+    const created = await createServiceAccount(ctx(), { name: "ci-bot", workspaceScope: a.value.id, workspaceRole: "workspace_member" });
+    if (!created.ok) throw new Error("create failed");
+
+    const added = await ws.addWorkspaceMember(ctx(), admin, b.value.id, { userId: created.value.id, role: "workspace_member" });
+    expect(added.ok).toBe(false);
+    if (!added.ok) expect(added.error.kind).toBe("invalid");
+
+    // The account's own workspace is still a legal target.
+    const readd = await ws.addWorkspaceMember(ctx(), admin, a.value.id, { userId: created.value.id, role: "workspace_viewer" });
+    expect(readd.ok).toBe(true);
+  });
+
   it("refuses to make a scoped account a global admin", async () => {
     const a = await ws.createWorkspace(ctx(), admin, { slug: "a", name: "A" });
     if (!a.ok) throw new Error("setup failed");

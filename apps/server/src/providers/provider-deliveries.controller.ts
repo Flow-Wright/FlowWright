@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Inject, Param, Post, Query } from "@nestjs/common";
+import { Controller, Get, HttpCode, Inject, Param, Post, Query, UnauthorizedException } from "@nestjs/common";
 import { listWorkspaceDeliveries, replayDelivery, retryDelivery, userActor, type Principal, type ServiceContext } from "@flowwright/control-plane";
 import { SERVICE_CTX } from "../common/tokens.js";
 import { unwrap } from "../common/service-result.js";
@@ -42,6 +42,6 @@ export class ProviderDeliveriesController {
 }
 
 function requirePrincipal(principal: Principal | null): Principal {
-  if (principal === null) throw new Error("unauthenticated");
+  if (principal === null) throw new UnauthorizedException({ error: "unauthorized" });
   return principal;
 }

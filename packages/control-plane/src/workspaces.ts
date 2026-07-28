@@ -37,8 +37,10 @@ import { ok, fail, fillDailyBuckets } from "./services/index.js";
 import { emitNotificationEvent } from "./notifications.js";
 import {
   authorizeWorkspaceAction,
+  getWorkspaceAccess,
   userActor,
   workspaceCapabilities,
+  type WorkspaceAccess,
 } from "./workspace-access.js";
 import {
   createServiceAccount,
@@ -47,8 +49,6 @@ import {
   rotateUserToken,
 } from "./users.js";
 import type { UserDto, UserTokenDto } from "@flowwright/api-contract";
-
-type EffectiveRole = WorkspaceRole | "instance_admin";
 
 const clock = (ctx: ServiceContext): number => (ctx.now ?? Date.now)();
 
@@ -66,21 +66,6 @@ function toDto(w: WorkspaceRow): WorkspaceDto {
   };
 }
 
-const canRead = (r: EffectiveRole | null): boolean => r !== null;
-
-/** The principal's effective role in a workspace: an instance admin is treated as
- * `instance_admin` everywhere; otherwise their membership role, or null if not a
- * member (i.e. no access). */
-async function roleIn(
-  ctx: ServiceContext,
-  principal: Principal,
-  workspaceId: string
-): Promise<EffectiveRole | null> {
-  if (principal.role === "admin") return "instance_admin";
-  const m = await ctx.store.getWorkspaceMember(workspaceId, principal.id);
-  return m === null ? null : (m.role as WorkspaceRole);
-}
-
 /** Hide existence of a workspace the caller can't see: a non-member gets 404, not 403. */
 function noAccess(): ReturnType<typeof fail> {
   return fail({
@@ -88,6 +73,39 @@ function noAccess(): ReturnType<typeof fail> {
     message: "workspace not found",
     code: "workspaces.notFound",
   });
+}
+
+/**
+ * Read access to one workspace, for the read-only endpoints below.
+ *
+ * There used to be a local `roleIn()` here that resolved a membership role
+ * directly — and, unlike `getWorkspaceAccess`, never checked `workspaceScope`.
+ * A workspace-scoped service account granted membership elsewhere could read
+ * that other workspace's identity, members, audit trail, usage and metrics.
+ * Every read now goes through the one function that enforces scope; there is no
+ * second copy of this check to keep in sync.
+ *
+ * `getWorkspaceAccess` hides existence with a bare `not_found`, so the
+ * `workspaces.notFound` code these routes have always returned is re-attached
+ * here. It cannot return `forbidden` — only `authorizeWorkspaceAction` adds
+ * that — so collapsing every failure to `noAccess()` loses nothing.
+ */
+async function readAccess(
+  ctx: ServiceContext,
+  principal: Principal,
+  id: string
+): Promise<ServiceResult<WorkspaceAccess>> {
+  const access = await getWorkspaceAccess(ctx, userActor(principal), id);
+  return access.ok ? access : noAccess();
+}
+
+/** A scoped service account belongs to exactly one workspace; a membership row
+ * anywhere else would look like access without granting any. */
+function scopeConflict(
+  user: { workspaceScope?: string | null },
+  workspaceId: string
+): boolean {
+  return user.workspaceScope != null && user.workspaceScope !== workspaceId;
 }
 
 /** Workspaces visible to the principal (instance admins: all), each tagged with
@@ -104,7 +122,9 @@ export async function listWorkspaces(
       capabilities: workspaceCapabilities("instance_admin", w.archived),
     }));
   } else {
-    const mine = await ctx.store.listWorkspacesForUser(principal.id);
+    const mine = (await ctx.store.listWorkspacesForUser(principal.id)).filter(
+      (w) => !scopeConflict(principal, w.id)
+    );
     out = [];
     for (const w of mine) {
       const m = await ctx.store.getWorkspaceMember(w.id, principal.id);
@@ -147,14 +167,12 @@ export async function getWorkspace(
   principal: Principal,
   id: string
 ): Promise<ServiceResult<WorkspaceWithRoleDto>> {
-  const role = await roleIn(ctx, principal, id);
-  if (!canRead(role)) return noAccess();
-  const w = await ctx.store.getWorkspace(id);
-  if (w === null) return noAccess();
+  const access = await readAccess(ctx, principal, id);
+  if (!access.ok) return access;
   return ok({
-    ...toDto(w),
-    role: role as EffectiveRole,
-    capabilities: workspaceCapabilities(role as EffectiveRole, w.archived),
+    ...toDto(access.value.workspace),
+    role: access.value.role,
+    capabilities: access.value.capabilities,
   });
 }
 
@@ -382,8 +400,8 @@ export async function listWorkspaceMembers(
   principal: Principal,
   id: string
 ): Promise<ServiceResult<WorkspaceMemberDto[]>> {
-  const role = await roleIn(ctx, principal, id);
-  if (!canRead(role)) return noAccess();
+  const access = await readAccess(ctx, principal, id);
+  if (!access.ok) return access;
   const members = await ctx.store.listWorkspaceMembers(id);
   const out: WorkspaceMemberDto[] = [];
   for (const m of members) {
@@ -420,6 +438,12 @@ export async function addWorkspaceMember(
       kind: "not_found",
       message: "user not found",
       code: "users.notFound",
+    });
+  if (scopeConflict(user, id))
+    return fail({
+      kind: "invalid",
+      message: "user is scoped to another workspace",
+      code: "workspaces.memberScopeConflict",
     });
   await ctx.store.setWorkspaceMember({
     workspaceId: id,
@@ -722,8 +746,8 @@ export async function listWorkspaceAudit(
   id: string,
   limit?: number
 ): Promise<ServiceResult<AuditEventDto[]>> {
-  const role = await roleIn(ctx, principal, id);
-  if (!canRead(role)) return noAccess();
+  const access = await readAccess(ctx, principal, id);
+  if (!access.ok) return access;
   return ok(
     await listAudit(ctx, {
       workspaceId: id,
@@ -739,9 +763,8 @@ export async function getWorkspaceUsage(
   principal: Principal,
   id: string
 ): Promise<ServiceResult<WorkspaceUsageDto>> {
-  const role = await roleIn(ctx, principal, id);
-  if (!canRead(role)) return noAccess();
-  if ((await ctx.store.getWorkspace(id)) === null) return noAccess();
+  const access = await readAccess(ctx, principal, id);
+  if (!access.ok) return access;
   const usage = await ctx.store.workspaceUsage(id);
   const runsTotal = Object.values(usage.runsByStatus).reduce(
     (a, b) => a + b,
@@ -766,9 +789,8 @@ export async function workspaceMetricsSummary(
   principal: Principal,
   id: string
 ): Promise<ServiceResult<MetricsSummaryDto>> {
-  const role = await roleIn(ctx, principal, id);
-  if (!canRead(role)) return noAccess();
-  if ((await ctx.store.getWorkspace(id)) === null) return noAccess();
+  const access = await readAccess(ctx, principal, id);
+  if (!access.ok) return access;
   const nowMs = clock(ctx);
   const window = await ctx.store.summarizeRunsForWorkspaces(
     nowMs - METRICS_WINDOW_DAYS * METRICS_DAY_MS,

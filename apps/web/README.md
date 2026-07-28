@@ -71,32 +71,71 @@ server warning.
 
 ## Product areas
 
-Routing is **workspace-scoped**: most surfaces live under `/w/:workspaceSlug`, and
-instance administration lives under `/admin`. Global sidebar-less surfaces resolve the
-active workspace first. Legacy flat URLs (`/runs`, `/projects/:id`, `/workers`,
-`/audit`, `/settings`) redirect to their canonical scoped locations.
+Routing has three shells: a handful of public/global surfaces, the **workspace shell**
+under `/w/:workspaceSlug`, and the **instance-administration shell** under `/admin`.
+Legacy flat URLs (`/projects`, `/projects/:id`, `/runs`, `/runs/:id`,
+`/runs/:id/compare`, `/dashboard`, `/workspaces`, `/workspaces/:id`, `/workers`,
+`/workers/:id`, `/credentials`, `/audit`, `/settings`, `/settings/:section`) redirect to
+their canonical scoped locations.
+
+### Public and global surfaces
 
 | Route | Experience |
 |---|---|
+| `/setup` | First-run bootstrap: welcome animation, admin account creation |
+| `/login` | Sign in |
+| `/register` | Self-service registration |
 | `/` | Entry: resolves and enters the active workspace |
 | `/home` | Choose a workspace when more than one is available |
-| `/w/:workspaceSlug` | Workspace overview and recent activity |
-| `/w/:workspaceSlug/projects` | Project directory and creation |
-| `/w/:workspaceSlug/projects/:projectId` | Project overview, runs, credentials, and triggers |
-| `/w/:workspaceSlug/runs` | Workspace run history |
-| `/w/:workspaceSlug/runs/:runId` | Live or completed run console, stages, logs, tests, and artifacts |
-| `/w/:workspaceSlug/runs/:runId/compare` | Stage-by-stage comparison against a baseline run |
-| `/w/:workspaceSlug/credentials` | Workspace-scoped credentials |
-| `/w/:workspaceSlug/members` | Workspace membership |
-| `/w/:workspaceSlug/integrations` | Source-control installations for the workspace |
-| `/w/:workspaceSlug/settings` | Workspace settings |
-| `/admin` | Instance administration (admin-only) |
-| `/admin/workspaces` | Workspaces directory and management |
-| `/admin/workers` · `/admin/workers/:workerId` | Worker fleet, health, labels, load, and capacity |
-| `/admin/users` · `/admin/credentials` · `/admin/source-control` | Users, instance credentials, and provider apps |
-| `/admin/audit` | Searchable audit trail |
-| `/admin/settings/:section` | Server, security, storage, and worker administration |
+| `/getting-started` | Optional first-run wizard guiding a new admin to their first project |
 | `/profile` | Account, password, MFA, connected accounts, and personal API token |
+| `/notifications` | Full notification inbox: filterable, cursor-paged list |
+| `/runs/:runId` · `/runs/:runId/compare` | Legacy run deep links: resolve the owning workspace and redirect to the canonical scoped URL |
+
+### Workspace shell (`/w/:workspaceSlug`)
+
+| Route | Experience |
+|---|---|
+| *(index)* | Workspace overview: headline metrics, recent runs, and the project list |
+| `projects` | Project directory and creation |
+| `projects/new` | Create a project |
+| `projects/:projectId` | Project shell — tab navigation for the six routes below |
+| `↳ (index)` | Project overview |
+| `↳ runs` | Project-scoped run history |
+| `↳ branches` | One row per git branch/PR the project's runs have targeted, with latest run status |
+| `↳ credentials` | Project-scoped credentials |
+| `↳ triggers` | How the project is triggered — schedules today, webhook/provider triggers later |
+| `↳ history` | Config revision history, with diffs between revisions and restore |
+| `runs` | Workspace-wide run history across all projects |
+| `projects/:projectId/runs/:runNumber` | Run console for a project run, addressed by its per-project run number |
+| `runs/:runId` | Live or completed run console: stages, logs, tests, and artifacts |
+| `runs/:runId/compare` | Stage-by-stage comparison against a baseline run |
+| `credentials` | Workspace-scoped credentials |
+| `profile` | Account, password, MFA, connected accounts, and personal API token |
+| `notifications` | Workspace-scoped notification inbox |
+| `members` | Workspace membership and role management |
+| `integrations` | Connected source-control installations for the workspace |
+| `integrations/:installationId` | One installation's health and repository browser; link an unlinked repo to a new project or jump to its existing one |
+| `activity` | Workspace-scoped audit trail, full parity with the admin audit log |
+| `settings` | Workspace operational policy, including notification defaults and channels |
+
+### Instance-administration shell (`/admin`, admin-only)
+
+| Route | Experience |
+|---|---|
+| *(index)* | Instance overview: global health and cross-workspace aggregates |
+| `workspaces` | Workspaces directory and management |
+| `workspaces/:workspaceId` | Single-workspace inspector for reviewing any workspace by id, including ones the admin isn't a member of |
+| `workers` · `workers/:workerId` | Worker fleet, health, labels, load, and capacity |
+| `users` | User administration |
+| `credentials` | Instance-scoped credentials |
+| `announcements` | Announcement banners: level, target, enabled state, delete |
+| `announcements/new` · `announcements/:id/edit` | Announcement authoring |
+| `source-control` | Source-control provider app configuration |
+| `audit` | Searchable instance-wide audit trail |
+| `profile` | Account, password, MFA, connected accounts, and personal API token |
+| `notifications` | Admin-scoped notification inbox |
+| `settings` · `settings/:section` | Server, security, storage, email, outbound proxy, appearance, and worker-identity administration |
 
 The shell includes global command search, responsive navigation, a collapsible desktop
 rail, permission-aware routes, Signal-style notifications, and route-level error
@@ -141,13 +180,21 @@ src/
   app/           route composition and application shell
   layout/        sidebar, top bar, command search, security banner
   features/
-    audit/       audit trail
-    auth/        login, profile, MFA, connected accounts, and role UI
-    dashboard/   control-plane overview
-    projects/    projects and secrets
-    runs/        run console, logs, results, and comparison
-    settings/    server administration
-    workers/     fleet and worker detail
+    admin/         instance overview and announcement banners
+    audit/         audit trail
+    auth/          login, registration, setup wizard, profile, MFA, connected accounts, and role UI
+    credentials/   project, workspace, and instance-scoped credentials
+    dashboard/     control-plane overview (used by the admin instance overview)
+    integrations/  source-control installations and repo-linked project creation
+    not-found/     404 recovery screen
+    notifications/ notification inbox and preference UI
+    onboarding/    first-run getting-started wizard
+    projects/      projects, secrets, branches, triggers, and revision history
+    runs/          run console, logs, results, comparison, and legacy redirects
+    settings/      server administration
+    system-down/   full-screen unreachable-server recovery
+    workers/       fleet and worker detail
+    workspaces/    workspace directory, entry/selection, membership, and settings
   shared/
     lib/         API client, query hooks, permissions, notifications, utilities
     ui/          reusable controls, state views, dialogs, and error boundaries
