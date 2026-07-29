@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/provider-github",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FlowWright GitHub App source-control provider adapter — install, repository discovery, and short-lived checkout credentials via Octokit.",
   "type": "module",
   "license": "MIT",

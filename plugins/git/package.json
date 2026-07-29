@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/plugin-git",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FlowWright shared library — git checkout/clone/tag/push helpers and a credentialed checkout stage.",
   "type": "module",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/plugin-python",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowWright shared library — standard Python install/format/lint/typecheck/test/build/publish stages (uv/pip/poetry).",
   "type": "module",
   "license": "MIT",

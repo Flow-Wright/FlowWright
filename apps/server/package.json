@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/server-host",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FlowWright control-plane server — deployable composition root (apps/server).",
   "type": "module",
   "license": "MIT",
@@ -8,7 +8,9 @@
   "bin": {
     "flowwright-server": "./dist/main.js"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "cd ../.. && FW_DATA_DIR=.flowwright-dev apps/server/node_modules/.bin/tsx --tsconfig apps/server/tsconfig.json apps/server/src/main.ts",

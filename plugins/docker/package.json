@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/plugin-docker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowWright shared library — Docker image build/push stages.",
   "type": "module",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/control-plane",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-independent FlowWright control-plane service layer.",
   "type": "module",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/executor-k8s",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FlowWright Kubernetes executor — runs each container stage as a Pod over the same execution-plan IR.",
   "type": "module",
   "license": "MIT",

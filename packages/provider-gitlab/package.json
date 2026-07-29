@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/provider-gitlab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "FlowWright GitLab source-control provider adapter — OAuth install, project discovery, checkout, commit statuses via @gitbeaker.",
   "type": "module",
   "license": "MIT",

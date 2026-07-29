@@ -1,6 +1,6 @@
 {
   "name": "@flowwright/runtime",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FlowWright runtime — Executor interface and local-shell execution of the IR.",
   "type": "module",
   "license": "MIT",
