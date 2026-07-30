@@ -60,7 +60,7 @@ jobs:
       # applied to the merged manifest below. name-canonical makes the pushed
       # image config carry the canonical repo name.
       - id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: ${{ matrix.platform }}
