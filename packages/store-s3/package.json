@@ -29,8 +29,8 @@
     "@smithy/node-http-handler": "^4.9.5"
   },
   "devDependencies": {
-    "@types/node": "^26.0.0",
-    "testcontainers": "^12.0.4",
+    "@types/node": "^26.2.0",
+    "testcontainers": "^12.1.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
   },
