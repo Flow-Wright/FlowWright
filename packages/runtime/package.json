@@ -37,7 +37,7 @@
     "@flowwright/plugin-node": "workspace:*",
     "@flowwright/plugin-python": "workspace:*",
     "@flowwright/plugin-std": "workspace:*",
-    "tsx": "^4.23.0"
+    "tsx": "^4.23.12"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
