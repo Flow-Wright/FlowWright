@@ -27,7 +27,7 @@
     "@flowwright/api-contract": "workspace:*",
     "http-proxy-agent": "^9.1.0",
     "https-proxy-agent": "^9.1.0",
-    "undici": "^8.7.0"
+    "undici": "^8.10.0"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
