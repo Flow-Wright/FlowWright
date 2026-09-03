@@ -26,7 +26,7 @@
   "dependencies": {
     "@flowwright/core": "workspace:*",
     "@flowwright/runtime": "workspace:*",
-    "@kubernetes/client-node": "^1.4.0"
+    "@kubernetes/client-node": "^2.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
