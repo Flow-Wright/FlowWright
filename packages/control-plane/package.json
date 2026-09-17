@@ -27,7 +27,7 @@
     "@flowwright/core": "workspace:*",
     "@flowwright/outbound-network": "workspace:*",
     "@flowwright/runtime": "workspace:*",
-    "yaml": "^2.6.0"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
